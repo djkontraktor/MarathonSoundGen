@@ -156,7 +156,7 @@ namespace MarathonSoundGen.Forms
             {
                 SoundSlot firstSlot = mSoundEngine.SoundsFile.SoundSlots.First();
                 SoundSourceTabPage tabPage = new SoundSourceTabPage(mSoundEngine.Format, SoundSourceType.Platform) { Text = firstSlot.ID.Name, };
-                tabPage.SoundPropertyChanged += SoundPropertyChanged;
+                tabPage.SoundPropertyChanged += PlatformPropertyChanged;
                 tabPage.SampleChanged += SampleChanged;
                 tabPage.PlaybackToggled += PlaybackToggled;
                 SoundPropertiesPlatform defaultProperties = new SoundPropertiesPlatform(mSoundEngine, firstSlot, firstSlot, firstSlot, firstSlot, firstSlot, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, new ObservableCollection<IAudioEffect>());
@@ -197,6 +197,60 @@ namespace MarathonSoundGen.Forms
 
                 newBehavior = new AmbientSoundBehavior(properties);
             }
+
+            source.SoundBehavior = newBehavior;
+
+            foreach (KeyValuePair<EffectTabPage, IAudioEffect> effect in page.EffectsControl.EffectPages)
+            {
+                EffectTabPage etp = effect.Key;
+
+                int effectIndex = source.SoundBehavior.Effects.IndexOf(effect.Value);
+
+                if (source.SoundBehavior.Effects[effectIndex] is ReverbEffect reverb)
+                {
+                    List<IUserSetting> reverbSettings = etp.UserSettings.Where(s => s.EffectName.Equals("Reverb")).ToList();
+
+                    reverb.Bypass = etp.Bypassed;
+                    reverb.Mix = etp.Mix;
+                    reverb.RoomSize = (float)(reverbSettings.Where(r => r.ParamName.Equals("Room Size")).FirstOrDefault().UntypedValue);
+                    reverb.Damping = (float)(reverbSettings.Where(r => r.ParamName.Equals("Damping")).FirstOrDefault().UntypedValue);
+                    reverb.Width = (float)(reverbSettings.Where(r => r.ParamName.Equals("Width")).FirstOrDefault().UntypedValue);
+                }
+
+                if (source.SoundBehavior.Effects[effectIndex] is AutomaticGainControlEffect agc)
+                {
+                    List<IUserSetting> agcSettings = etp.UserSettings.Where(s => s.EffectName.Equals("Automatic Gain Control")).ToList();
+
+                    agc.Bypass = etp.Bypassed;
+                    agc.Mix = etp.Mix;
+                    agc.TargetDb = (float)(agcSettings.Where(r => r.ParamName.Equals("Target (dB)")).FirstOrDefault().UntypedValue);
+                    agc.MaxGainDb = (float)(agcSettings.Where(r => r.ParamName.Equals("Max Gain (dB)")).FirstOrDefault().UntypedValue);
+                    agc.MinGainDb = (float)(agcSettings.Where(r => r.ParamName.Equals("Min Gain (dB)")).FirstOrDefault().UntypedValue);
+                    agc.RmsWindowMs = (float)(agcSettings.Where(r => r.ParamName.Equals("RMS Detector Window (ms)")).FirstOrDefault().UntypedValue);
+                    agc.UseVoiceDetection = (bool)(agcSettings.Where(r => r.ParamName.Equals("Voice Detection")).FirstOrDefault().UntypedValue);
+                    agc.AttackMs = (float)(agcSettings.Where(r => r.ParamName.Equals("Attack (ms)")).FirstOrDefault().UntypedValue);
+                    agc.ReleaseMs = (float)(agcSettings.Where(r => r.ParamName.Equals("Release (ms)")).FirstOrDefault().UntypedValue);
+                }
+            }
+
+            source.Start();
+        }
+
+        private void PlatformPropertyChanged(object sender, EventArgs e)
+        {
+            SoundSourceTabPage page = sender as SoundSourceTabPage;
+            SoundSource source = SoundSourcePages[page];
+
+            ObservableCollection<IAudioEffect> effects = new ObservableCollection<IAudioEffect>(source.SoundBehavior.Effects);
+            ISoundBehavior newBehavior;
+
+            SoundPropertiesPlatform properties = new SoundPropertiesPlatform(mSoundEngine,
+                source.SoundBehavior.PlatformStartExtendSound, source.SoundBehavior.PlatformStartRetractSound, source.SoundBehavior.PlatformStopExtendSound, source.SoundBehavior.PlatformStopRetractSound, source.SoundBehavior.PlatformRunningSound,
+                    page.PlatPotControl.ExtendedVolume, page.PlatPotControl.RetractedVolume, page.PlatPotControl.Pitch,
+                    page.PlatPotControl.ExtendedPan, page.PlatPotControl.RetractedPan, page.PlatPotControl.ExtendSpeed_WU_s, page.PlatPotControl.RetractSpeed_WU_s,
+                    page.PlatPotControl.ExtendDelay_s, page.PlatPotControl.RetractDelay_s, page.PlatPotControl.Distance_WU, effects);
+
+            newBehavior = new PlatformSoundBehavior(properties);
 
             source.SoundBehavior = newBehavior;
 

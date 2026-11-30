@@ -1,11 +1,6 @@
 ﻿using MarathonFileUtils.Sounds.DataStructures;
-using System;
-using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
 
 namespace MarathonSoundGen.Controls
 {
@@ -131,15 +126,15 @@ namespace MarathonSoundGen.Controls
         {
             mSoundIds = ids;
             startExtend_ComboBox.DisplayMember = nameof(SoundId.Name);
-            startExtend_ComboBox.DataSource = mSoundIds;
+            startExtend_ComboBox.DataSource = new List<SoundId>(mSoundIds);
             stopExtend_ComboBox.DisplayMember = nameof(SoundId.Name);
-            stopExtend_ComboBox.DataSource = mSoundIds;
+            stopExtend_ComboBox.DataSource = new List<SoundId>(mSoundIds);
             startRetract_ComboBox.DisplayMember = nameof(SoundId.Name);
-            startRetract_ComboBox.DataSource = mSoundIds;
+            startRetract_ComboBox.DataSource = new List<SoundId>(mSoundIds);
             stopRetract_ComboBox.DisplayMember = nameof(SoundId.Name);
-            stopRetract_ComboBox.DataSource = mSoundIds;
+            stopRetract_ComboBox.DataSource = new List<SoundId>(mSoundIds);
             runningSound_ComboBox.DisplayMember = nameof(SoundId.Name);
-            runningSound_ComboBox.DataSource = mSoundIds;
+            runningSound_ComboBox.DataSource = new List<SoundId>(mSoundIds);
         }
 
         #endregion
