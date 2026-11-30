@@ -29,8 +29,10 @@
         private void InitializeComponent()
         {
             master_TableLayoutPanel = new TableLayoutPanel();
-            extendVolume_Pot = new LabeledPot("Extend Volume");
-            retractVolume_Pot = new LabeledPot("Retract Volume");
+            master_TableLayoutPanel.SuspendLayout();
+            SuspendLayout();
+            extendVolume_Pot = new LabeledPot("Extended Volume");
+            retractVolume_Pot = new LabeledPot("Retracted Volume");
             extendedPan_Pot = new LabeledPot("Extended Pan");
             retractedPan_Pot = new LabeledPot("Retracted Pan");
             extendSpeed_Pot = new LabeledPot("Extend Speed (WU/s)");
@@ -40,8 +42,6 @@
             pitch_Pot = new LabeledPot("Pitch");
             distance_Pot = new LabeledPot("Distance (WU)");
 
-            master_TableLayoutPanel.SuspendLayout();
-            SuspendLayout();
             // 
             // master_TableLayoutPanel
             // 
@@ -70,6 +70,7 @@
             master_TableLayoutPanel.RowStyles.Add(new RowStyle(SizeType.Percent, 25F));
             master_TableLayoutPanel.Size = new Size(791, 617);
             master_TableLayoutPanel.TabIndex = 0;
+
             // 
             // extendVolume_Pot
             // 
@@ -79,7 +80,9 @@
             extendVolume_Pot.Name = "extendVolume_Pot";
             extendVolume_Pot.Size = new Size(253, 148);
             extendVolume_Pot.TabIndex = 3;
-            extendVolume_Pot.Pot.ValueChanged += PotChanged;
+            extendVolume_Pot.Pot.Minimum = 0d;
+            extendVolume_Pot.Pot.Maximum = 1d;
+            extendVolume_Pot.Pot.Value = 1d;
             // 
             // retractVolume_Pot
             // 
@@ -89,7 +92,9 @@
             retractVolume_Pot.Name = "retractVolume_Pot";
             retractVolume_Pot.Size = new Size(253, 148);
             retractVolume_Pot.TabIndex = 4;
-            retractVolume_Pot.Pot.ValueChanged += PotChanged;
+            retractVolume_Pot.Pot.Minimum = 0d;
+            retractVolume_Pot.Pot.Maximum = 1d;
+            retractVolume_Pot.Pot.Value = 1d;
             // 
             // extendedPan_Pot
             // 
@@ -99,7 +104,9 @@
             extendedPan_Pot.Name = "extendedPan_Pot";
             extendedPan_Pot.Size = new Size(255, 148);
             extendedPan_Pot.TabIndex = 5;
-            extendedPan_Pot.Pot.ValueChanged += PotChanged;
+            extendedPan_Pot.Pot.Minimum = -1d;
+            extendedPan_Pot.Pot.Maximum = 1d;
+            extendedPan_Pot.Pot.Value = 0d;
             // 
             // pitch_Pot
             // 
@@ -109,7 +116,9 @@
             pitch_Pot.Name = "pitch_Pot";
             pitch_Pot.Size = new Size(253, 148);
             pitch_Pot.TabIndex = 4;
-            pitch_Pot.Pot.ValueChanged += PotChanged;
+            pitch_Pot.Pot.Minimum = 0.1d;
+            pitch_Pot.Pot.Maximum = 5d;
+            pitch_Pot.Pot.Value = 1d;
             // 
             // retractDelay_Pot
             // 
@@ -119,7 +128,9 @@
             retractDelay_Pot.Name = "retractDelay_Pot";
             retractDelay_Pot.Size = new Size(253, 148);
             retractDelay_Pot.TabIndex = 5;
-            retractDelay_Pot.Pot.ValueChanged += PotChanged;
+            retractDelay_Pot.Pot.Minimum = 0d;
+            retractDelay_Pot.Pot.Maximum = 30d;
+            retractDelay_Pot.Pot.Value = 1d;
             // 
             // extendDelay_Pot
             // 
@@ -129,7 +140,9 @@
             extendDelay_Pot.Name = "extendDelay_Pot";
             extendDelay_Pot.Size = new Size(255, 148);
             extendDelay_Pot.TabIndex = 6;
-            extendDelay_Pot.Pot.ValueChanged += PotChanged;
+            extendDelay_Pot.Pot.Minimum = 0d;
+            extendDelay_Pot.Pot.Maximum = 30d;
+            extendDelay_Pot.Pot.Value = 1d;
             // 
             // retractedPan_Pot
             // 
@@ -139,7 +152,9 @@
             retractedPan_Pot.Name = "retractedPan_Pot";
             retractedPan_Pot.Size = new Size(253, 148);
             retractedPan_Pot.TabIndex = 3;
-            retractedPan_Pot.Pot.ValueChanged += PotChanged;
+            retractedPan_Pot.Pot.Minimum = -1d;
+            retractedPan_Pot.Pot.Maximum = 1d;
+            retractedPan_Pot.Pot.Value = 0d;
             // 
             // extendSpeed_Pot
             // 
@@ -149,7 +164,9 @@
             extendSpeed_Pot.Name = "extendSpeed_Pot";
             extendSpeed_Pot.Size = new Size(253, 148);
             extendSpeed_Pot.TabIndex = 4;
-            extendSpeed_Pot.Pot.ValueChanged += PotChanged;
+            extendSpeed_Pot.Pot.Minimum = 0.001d;
+            extendSpeed_Pot.Pot.Maximum = 30d;
+            extendSpeed_Pot.Pot.Value = 1d;
             // 
             // retractSpeed_Pot
             // 
@@ -159,7 +176,9 @@
             retractSpeed_Pot.Name = "retractSpeed_Pot";
             retractSpeed_Pot.Size = new Size(255, 148);
             retractSpeed_Pot.TabIndex = 5;
-            retractSpeed_Pot.Pot.ValueChanged += PotChanged;
+            retractSpeed_Pot.Pot.Minimum = 0.001d;
+            retractSpeed_Pot.Pot.Maximum = 30d;
+            retractSpeed_Pot.Pot.Value = 1d;
             // 
             // distance_Pot
             // 
@@ -169,7 +188,9 @@
             distance_Pot.Name = "distance_Pot";
             distance_Pot.Size = new Size(253, 149);
             distance_Pot.TabIndex = 3;
-            distance_Pot.Pot.ValueChanged += PotChanged;
+            distance_Pot.Pot.Minimum = 0.01d;
+            distance_Pot.Pot.Maximum = 100d;
+            distance_Pot.Pot.Value = 1d;
             // 
             // PlatformPotControl
             // 

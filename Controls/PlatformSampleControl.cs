@@ -6,6 +6,7 @@ namespace MarathonSoundGen.Controls
 {
     public partial class PlatformSampleControl : UserControl
     {
+
         #region Public Properties
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]

@@ -1,10 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Text;
-using System.Windows.Forms;
+﻿using System.ComponentModel;
 
 namespace MarathonSoundGen.Controls
 {
@@ -176,6 +170,18 @@ namespace MarathonSoundGen.Controls
         public PlatformPotControl()
         {
             InitializeComponent();
+
+            extendVolume_Pot.Pot.ValueChanged += PotChanged;
+            retractVolume_Pot.Pot.ValueChanged += PotChanged;
+            extendedPan_Pot.Pot.ValueChanged += PotChanged;
+            retractedPan_Pot.Pot.ValueChanged += PotChanged;
+            extendSpeed_Pot.Pot.ValueChanged += PotChanged;
+            retractSpeed_Pot.Pot.ValueChanged += PotChanged;
+            extendDelay_Pot.Pot.ValueChanged += PotChanged;
+            retractDelay_Pot.Pot.ValueChanged += PotChanged;
+            pitch_Pot.Pot.ValueChanged += PotChanged;
+            distance_Pot.Pot.ValueChanged += PotChanged;
+
             InitializeValues();
         }
 
