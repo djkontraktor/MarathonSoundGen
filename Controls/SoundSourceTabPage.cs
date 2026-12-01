@@ -200,17 +200,17 @@ namespace MarathonSoundGen.Controls
                     //SampleControl.SelectedId = soundSource.SoundBehavior.CurrentSound.ID;
                     SampleControl.IsRandom = soundSource.SoundBehavior is RandomSoundBehavior;
                     PotControl.Volume = soundSource.SoundBehavior.Volume;
-                    PotControl.DeltaVolume = soundSource.SoundBehavior.RandomVolume;
-                    PotControl.DeltaVolumeOffset = soundSource.SoundBehavior.RandomVolumeOffset;
+                    PotControl.DeltaVolume = soundSource.SoundBehavior.DeltaVolume;
+                    PotControl.DeltaVolumeOffset = soundSource.SoundBehavior.DeltaVolumeOffset;
                     PotControl.Pitch = soundSource.SoundBehavior.Pitch;
-                    PotControl.DeltaPitch = soundSource.SoundBehavior.RandomPitch;
-                    PotControl.DeltaPitchOffset = soundSource.SoundBehavior.RandomPitchOffset;
+                    PotControl.DeltaPitch = soundSource.SoundBehavior.DeltaPitch;
+                    PotControl.DeltaPitchOffset = soundSource.SoundBehavior.DeltaPitchOffset;
                     PotControl.Pan = soundSource.SoundBehavior.Pan;
-                    PotControl.DeltaPan = soundSource.SoundBehavior.RandomPan;
-                    PotControl.DeltaPanOffset = soundSource.SoundBehavior.RandomPanOffset;
+                    PotControl.DeltaPan = soundSource.SoundBehavior.DeltaPan;
+                    PotControl.DeltaPanOffset = soundSource.SoundBehavior.DeltaPanOffset;
                     PotControl.Frequency = soundSource.SoundBehavior.Frequency_Hz;
-                    PotControl.DeltaFrequency = soundSource.SoundBehavior.RandomFrequency_Hz;
-                    PotControl.DeltaFrequencyOffset = soundSource.SoundBehavior.RandomFrequencyOffset_Hz;
+                    PotControl.DeltaFrequency = soundSource.SoundBehavior.DeltaFrequency_Hz;
+                    PotControl.DeltaFrequencyOffset = soundSource.SoundBehavior.DeltaFrequencyOffset_Hz;
 
                     break;
                 case SoundSourceType.Platform:
