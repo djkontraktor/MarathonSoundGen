@@ -208,9 +208,9 @@ namespace MarathonSoundGen.Controls
                     PotControl.Pan = soundSource.SoundBehavior.Pan;
                     PotControl.DeltaPan = soundSource.SoundBehavior.DeltaPan;
                     PotControl.DeltaPanOffset = soundSource.SoundBehavior.DeltaPanOffset;
-                    PotControl.Frequency = soundSource.SoundBehavior.Frequency_Hz;
-                    PotControl.DeltaFrequency = soundSource.SoundBehavior.DeltaFrequency_Hz;
-                    PotControl.DeltaFrequencyOffset = soundSource.SoundBehavior.DeltaFrequencyOffset_Hz;
+                    PotControl.Period = soundSource.SoundBehavior.Period;
+                    PotControl.DeltaPeriod = soundSource.SoundBehavior.DeltaPeriod;
+                    PotControl.DeltaPeriodOffset = soundSource.SoundBehavior.DeltaPeriodOffset;
 
                     break;
                 case SoundSourceType.Platform:

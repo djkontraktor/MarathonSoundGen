@@ -184,7 +184,7 @@ namespace MarathonSoundGen.Forms
                     page.PotControl.Volume, page.PotControl.DeltaVolume, page.PotControl.DeltaVolumeOffset,
                     page.PotControl.Pitch, page.PotControl.DeltaPitch, page.PotControl.DeltaPitchOffset,
                     page.PotControl.Pan, page.PotControl.DeltaPan, page.PotControl.DeltaPanOffset,
-                    page.PotControl.Frequency, page.PotControl.DeltaFrequency, page.PotControl.DeltaFrequencyOffset, effects);
+                    page.PotControl.Period, page.PotControl.DeltaPeriod, page.PotControl.DeltaPeriodOffset, effects);
 
                 newBehavior = new RandomSoundBehavior(properties);
             }

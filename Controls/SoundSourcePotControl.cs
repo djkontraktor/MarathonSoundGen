@@ -136,44 +136,44 @@ namespace MarathonSoundGen.Controls
         }
 
         [DefaultValue(1.0)]
-        public double Frequency
+        public double Period
         {
             get
             {
-                return mFrequency;
+                return mPeriod;
             }
             set
             {
-                frequency_Pot.Value = value;
-                mFrequency = value;
+                period_Pot.Value = value;
+                mPeriod = value;
             }
         }
 
         [DefaultValue(0.0)]
-        public double DeltaFrequency
+        public double DeltaPeriod
         {
             get
             {
-                return mDeltaFrequency;
+                return mDeltaPeriod;
             }
             set
             {
-                deltaFrequency_Pot.Value = value;
-                mDeltaFrequency = value;
+                deltaPeriod_Pot.Value = value;
+                mDeltaPeriod = value;
             }
         }
 
         [DefaultValue(0.0)]
-        public double DeltaFrequencyOffset
+        public double DeltaPeriodOffset
         {
             get
             {
-                return mDeltaFrequencyOffset;
+                return mDeltaPeriodOffset;
             }
             set
             {
-                deltaFrequencyOffset_Pot.Value = value;
-                mDeltaFrequencyOffset = value;
+                deltaPeriodOffset_Pot.Value = value;
+                mDeltaPeriodOffset = value;
             }
         }
 
@@ -190,9 +190,9 @@ namespace MarathonSoundGen.Controls
         private double mPan;
         private double mDeltaPan;
         private double mDeltaPanOffset;
-        private double mFrequency;
-        private double mDeltaFrequency;
-        private double mDeltaFrequencyOffset;
+        private double mPeriod;
+        private double mDeltaPeriod;
+        private double mDeltaPeriodOffset;
 
         #endregion
 
@@ -229,9 +229,9 @@ namespace MarathonSoundGen.Controls
             mPan = 0;
             mDeltaPan = 0;
             mDeltaPanOffset = 0;
-            mFrequency = 1;
-            mDeltaFrequency = 0;
-            mDeltaFrequencyOffset = 0;
+            mPeriod = 1;
+            mDeltaPeriod = 0;
+            mDeltaPeriodOffset = 0;
         }
 
         private void UpdateValues()
@@ -245,9 +245,9 @@ namespace MarathonSoundGen.Controls
             mPan = pan_Pot.Value;
             mDeltaPan = deltaPan_Pot.Value;
             mDeltaPanOffset = deltaPanOffset_Pot.Value;
-            mFrequency = frequency_Pot.Value;
-            mDeltaFrequency = deltaFrequency_Pot.Value;
-            mDeltaFrequencyOffset = deltaFrequencyOffset_Pot.Value;
+            mPeriod = period_Pot.Value;
+            mDeltaPeriod = deltaPeriod_Pot.Value;
+            mDeltaPeriodOffset = deltaPeriodOffset_Pot.Value;
         }
 
         private void HandleSoundPropertyChanged()

@@ -4,6 +4,7 @@ namespace MarathonSoundGen.Controls
 {
     public partial class PlatformPotControl : UserControl
     {
+
         #region Public Properties
 
         public event EventHandler SoundPropertyChanged;

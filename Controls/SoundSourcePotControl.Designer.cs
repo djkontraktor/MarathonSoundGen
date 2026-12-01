@@ -29,9 +29,9 @@
         private void InitializeComponent()
         {
             this.master_TableLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
-            this.frequency_Pot = new LabeledPot("Frequency (Hz)");
-            this.deltaFrequency_Pot = new LabeledPot("Delta Frequency (Hz)");
-            this.deltaFrequencyOffset_Pot = new LabeledPot("Delta Frequency Offset (Hz)");
+            this.period_Pot = new LabeledPot("Period (s)");
+            this.deltaPeriod_Pot = new LabeledPot("Delta Period (s)");
+            this.deltaPeriodOffset_Pot = new LabeledPot("Delta Period Offset (s)");
             this.volume_Pot = new LabeledPot("Volume");
             this.deltaVolume_Pot = new LabeledPot("Delta Volume");
             this.deltaVolumeOffset_Pot = new LabeledPot("Delta Volume Offset");
@@ -59,9 +59,9 @@
             this.master_TableLayoutPanel.Controls.Add(this.pan_Pot, 0, 2);
             this.master_TableLayoutPanel.Controls.Add(this.deltaPan_Pot, 1, 2);
             this.master_TableLayoutPanel.Controls.Add(this.deltaPanOffset_Pot, 2, 2);
-            this.master_TableLayoutPanel.Controls.Add(this.frequency_Pot, 0, 3);
-            this.master_TableLayoutPanel.Controls.Add(this.deltaFrequency_Pot, 1, 3);
-            this.master_TableLayoutPanel.Controls.Add(this.deltaFrequencyOffset_Pot, 1, 3);
+            this.master_TableLayoutPanel.Controls.Add(this.period_Pot, 0, 3);
+            this.master_TableLayoutPanel.Controls.Add(this.deltaPeriod_Pot, 1, 3);
+            this.master_TableLayoutPanel.Controls.Add(this.deltaPeriodOffset_Pot, 1, 3);
             this.master_TableLayoutPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.master_TableLayoutPanel.Location = new System.Drawing.Point(0, 0);
             this.master_TableLayoutPanel.Name = "master_TableLayoutPanel";
@@ -73,41 +73,41 @@
             this.master_TableLayoutPanel.Size = new System.Drawing.Size(678, 535);
             this.master_TableLayoutPanel.TabIndex = 0;
             // 
-            // frequency_Pot
+            // period_Pot
             // 
-            this.frequency_Pot.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.frequency_Pot.Location = new System.Drawing.Point(3, 27);
-            this.frequency_Pot.Pot.Maximum = 2D;
-            this.frequency_Pot.Pot.Minimum = 0.01D;
-            this.frequency_Pot.Name = "frequency_Pot";
-            this.frequency_Pot.Size = new System.Drawing.Size(218, 100);
-            this.frequency_Pot.TabIndex = 3;
-            this.frequency_Pot.Pot.Value = 1D;
-            this.frequency_Pot.Pot.ValueChanged += new System.EventHandler(this.PotChanged);
+            this.period_Pot.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.period_Pot.Location = new System.Drawing.Point(3, 27);
+            this.period_Pot.Pot.Maximum = 120D;
+            this.period_Pot.Pot.Minimum = 0.1D;
+            this.period_Pot.Name = "period_Pot";
+            this.period_Pot.Size = new System.Drawing.Size(218, 100);
+            this.period_Pot.TabIndex = 3;
+            this.period_Pot.Pot.Value = 1D;
+            this.period_Pot.Pot.ValueChanged += new System.EventHandler(this.PotChanged);
             // 
-            // deltaFrequency_Pot
+            // deltaPeriod_Pot
             // 
-            this.deltaFrequency_Pot.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.deltaFrequency_Pot.Location = new System.Drawing.Point(227, 27);
-            this.deltaFrequency_Pot.Pot.Maximum = 2D;
-            this.deltaFrequency_Pot.Pot.Minimum = -2D;
-            this.deltaFrequency_Pot.Name = "deltaFrequency_Pot";
-            this.deltaFrequency_Pot.Size = new System.Drawing.Size(218, 100);
-            this.deltaFrequency_Pot.TabIndex = 4;
-            this.deltaFrequency_Pot.Pot.Value = 0D;
-            this.deltaFrequency_Pot.Pot.ValueChanged += new System.EventHandler(this.PotChanged);
+            this.deltaPeriod_Pot.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.deltaPeriod_Pot.Location = new System.Drawing.Point(227, 27);
+            this.deltaPeriod_Pot.Pot.Maximum = 120D;
+            this.deltaPeriod_Pot.Pot.Minimum = -120D;
+            this.deltaPeriod_Pot.Name = "deltaPeriod_Pot";
+            this.deltaPeriod_Pot.Size = new System.Drawing.Size(218, 100);
+            this.deltaPeriod_Pot.TabIndex = 4;
+            this.deltaPeriod_Pot.Pot.Value = 0D;
+            this.deltaPeriod_Pot.Pot.ValueChanged += new System.EventHandler(this.PotChanged);
             // 
-            // deltaFrequencyOffset_Pot
+            // deltaPeriodOffset_Pot
             // 
-            this.deltaFrequencyOffset_Pot.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.deltaFrequencyOffset_Pot.Location = new System.Drawing.Point(451, 27);
-            this.deltaFrequencyOffset_Pot.Pot.Maximum = 2D;
-            this.deltaFrequencyOffset_Pot.Pot.Minimum = -2D;
-            this.deltaFrequencyOffset_Pot.Name = "deltaFrequencyOffset_Pot";
-            this.deltaFrequencyOffset_Pot.Size = new System.Drawing.Size(218, 100);
-            this.deltaFrequencyOffset_Pot.TabIndex = 5;
-            this.deltaFrequencyOffset_Pot.Pot.Value = 0D;
-            this.deltaFrequencyOffset_Pot.Pot.ValueChanged += new System.EventHandler(this.PotChanged);
+            this.deltaPeriodOffset_Pot.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.deltaPeriodOffset_Pot.Location = new System.Drawing.Point(451, 27);
+            this.deltaPeriodOffset_Pot.Pot.Maximum = 120D;
+            this.deltaPeriodOffset_Pot.Pot.Minimum = -120D;
+            this.deltaPeriodOffset_Pot.Name = "deltaPeriodOffset_Pot";
+            this.deltaPeriodOffset_Pot.Size = new System.Drawing.Size(218, 100);
+            this.deltaPeriodOffset_Pot.TabIndex = 5;
+            this.deltaPeriodOffset_Pot.Pot.Value = 0D;
+            this.deltaPeriodOffset_Pot.Pot.ValueChanged += new System.EventHandler(this.PotChanged);
             // 
             // volume_Pot
             // 
@@ -241,8 +241,8 @@
         private LabeledPot deltaPitchOffset_Pot;
         private LabeledPot deltaPitch_Pot;
         private LabeledPot pitch_Pot;
-        private LabeledPot frequency_Pot;
-        private LabeledPot deltaFrequency_Pot;
-        private LabeledPot deltaFrequencyOffset_Pot;
+        private LabeledPot period_Pot;
+        private LabeledPot deltaPeriod_Pot;
+        private LabeledPot deltaPeriodOffset_Pot;
     }
 }
