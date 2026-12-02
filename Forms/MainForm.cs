@@ -159,7 +159,7 @@ namespace MarathonSoundGen.Forms
                 tabPage.SoundPropertyChanged += PlatformPropertyChanged;
                 tabPage.SampleChanged += SampleChanged;
                 tabPage.PlaybackToggled += PlaybackToggled;
-                SoundPropertiesPlatform defaultProperties = new SoundPropertiesPlatform(mSoundEngine, firstSlot, firstSlot, firstSlot, firstSlot, firstSlot, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, new ObservableCollection<IAudioEffect>());
+                PlatformSoundProperties defaultProperties = new PlatformSoundProperties(mSoundEngine, firstSlot, firstSlot, firstSlot, firstSlot, firstSlot, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, new ObservableCollection<IAudioEffect>());
                 ISoundBehavior defaultBehavior = new PlatformSoundBehavior(defaultProperties);
                 SoundSourcePages.Add(tabPage, new SoundSource(defaultBehavior));
                 UpdateControls();
@@ -244,7 +244,7 @@ namespace MarathonSoundGen.Forms
             ObservableCollection<IAudioEffect> effects = new ObservableCollection<IAudioEffect>(source.SoundBehavior.Effects);
             ISoundBehavior newBehavior;
 
-            SoundPropertiesPlatform properties = new SoundPropertiesPlatform(mSoundEngine,
+            PlatformSoundProperties properties = new PlatformSoundProperties(mSoundEngine,
                 source.SoundBehavior.PlatformStartExtendSound, source.SoundBehavior.PlatformStartRetractSound, source.SoundBehavior.PlatformStopExtendSound, source.SoundBehavior.PlatformStopRetractSound, source.SoundBehavior.PlatformRunningSound,
                     page.PlatPotControl.ExtendedVolume, page.PlatPotControl.RetractedVolume, page.PlatPotControl.Pitch,
                     page.PlatPotControl.ExtendedPan, page.PlatPotControl.RetractedPan, page.PlatPotControl.ExtendSpeed_WU_s, page.PlatPotControl.RetractSpeed_WU_s,
