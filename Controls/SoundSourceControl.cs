@@ -7,6 +7,8 @@ namespace MarathonSoundGen.Controls
     public partial class SoundSourceControl : UserControl
     {
 
+        #region Public Properties
+
         public SoundSource SoundSource
         {
             get
@@ -15,11 +17,19 @@ namespace MarathonSoundGen.Controls
             }
         }
 
+        #endregion
+
+        #region Private Properties
+
         private SoundSource mSoundSource;
         private PotControl mPotControl;
         private SampleControl mSampleControl;
         private SoundBehaviorType mType;
         private SoundsFile mSoundsFile;
+
+        #endregion
+
+        #region Constructor
 
         public SoundSourceControl(SoundSource soundSource, SoundsFile soundsFile)
         {
@@ -33,7 +43,11 @@ namespace MarathonSoundGen.Controls
             Init();
         }
 
-        public void Init()
+        #endregion
+
+        #region Private Members
+
+        private void Init()
         {
             PlaceControls();
             ClearBindings();
@@ -142,6 +156,8 @@ namespace MarathonSoundGen.Controls
                 psb.PlatformRunningSound = mSampleControl.SelectedSlots[SamplePropertyName.PlatformRunningSound];
             }
         }
+
+        #endregion
 
     }
 }

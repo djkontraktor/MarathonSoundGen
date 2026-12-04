@@ -8,6 +8,9 @@ namespace MarathonSoundGen.Controls
 {
     public partial class SampleControl : UserControl, ISampleControl
     {
+
+        #region Public Properties
+
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public List<ComboBox> Selectors { get; set; }
 
@@ -15,6 +18,10 @@ namespace MarathonSoundGen.Controls
         public Dictionary<SamplePropertyName, SoundSlot> SelectedSlots { get; set; }
 
         public EventHandler SampleChanged;
+
+        #endregion
+
+        #region Private Properties
 
         private TableLayoutPanel mPanel = new TableLayoutPanel
         {
@@ -24,6 +31,10 @@ namespace MarathonSoundGen.Controls
 
         private SoundBehaviorType mType;
         private SoundsFile mSoundsFile;
+
+        #endregion
+
+        #region Constructor
 
         public SampleControl(SoundBehaviorType type, SoundsFile soundsFile)
         {
@@ -45,10 +56,9 @@ namespace MarathonSoundGen.Controls
             PopulateControls();
         }
 
-        public ComboBox GetSelector(SamplePropertyName type)
-        {
-            return Selectors.Where(s => s.Name.Equals(type.ToString())).FirstOrDefault();
-        }
+        #endregion
+
+        #region Private Members
 
         private void PopulateControls()
         {
@@ -92,7 +102,7 @@ namespace MarathonSoundGen.Controls
             OnSoundSelectionChanged();
         }
 
-        protected virtual void OnSoundSelectionChanged()
+        private void OnSoundSelectionChanged()
         {
             EventHandler handler = SampleChanged;
 
@@ -101,5 +111,8 @@ namespace MarathonSoundGen.Controls
                 handler(this, EventArgs.Empty);
             }
         }
+
+        #endregion
+
     }
 }

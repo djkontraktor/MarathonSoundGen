@@ -5,9 +5,7 @@ using MarathonSoundGen.Controls;
 using MarathonSoundsPlayer;
 using MarathonSoundsPlayer.Interfaces;
 using MarathonSoundsPlayer.SoundBehavior;
-using MarathonSoundsPlayer.SoundProperties;
 using NAudio.Effects;
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 
 namespace MarathonSoundGen.Forms
@@ -15,16 +13,11 @@ namespace MarathonSoundGen.Forms
     public partial class MainForm : Form
     {
 
-        #region Public Properties
-
-        public readonly BindingList<SoundSource> mSoundSources;
-        private readonly List<SoundSourceTab> mTabs;
-
-        #endregion
-
         #region Private Properties
 
         private readonly SoundEngine mSoundEngine;
+        private readonly BindingList<SoundSource> mSoundSources;
+        private readonly List<SoundSourceTab> mTabs;
 
         #endregion
 
@@ -50,6 +43,10 @@ namespace MarathonSoundGen.Forms
 
         #region Control Callbacks
 
+        #region File Menu
+
+        #region Save/Load SoundScape
+
         private void LoadSoundscapeFileClick(object sender, EventArgs e)
         {
             string filePath = PromptSelectSoundscapeFile();
@@ -74,6 +71,8 @@ namespace MarathonSoundGen.Forms
                 mSoundEngine.SaveToFile(filePath, mSoundSources.ToList());
             }
         }
+
+        #endregion
 
         private void loadMarathonSoundsFileToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -101,6 +100,10 @@ namespace MarathonSoundGen.Forms
             }
         }
 
+        #endregion
+
+        #region Playback Control
+
         private void AllSoundSources_TogglePlaybackClick(object sender, EventArgs e)
         {
             if (mSoundEngine.SoundsFileLoaded)
@@ -126,6 +129,10 @@ namespace MarathonSoundGen.Forms
                 ShowLoadSoundsFileErrorDialog();
             }
         }
+
+        #endregion
+
+        #region Add/Remove Sound Source
 
         private void AddAmbientSoundClick(object sender, EventArgs e)
         {
@@ -191,6 +198,10 @@ namespace MarathonSoundGen.Forms
                 RemoveSoundSource(tab);
             }
         }
+
+        #endregion
+
+        #region Effects
 
         private void AddReverbEffect(object sender, EventArgs e)
         {
@@ -342,7 +353,11 @@ namespace MarathonSoundGen.Forms
 
         #endregion
 
+        #endregion
+
         #region Private Methods
+
+        #region Sound Source Management
 
         private SoundSlot GetFirstValidSoundSlot(SoundsFile soundsFile)
         {
@@ -420,6 +435,10 @@ namespace MarathonSoundGen.Forms
             }
         }
 
+        #endregion
+
+        #region Tab Controls
+
         private SoundSourceTab FindTab(SoundSource soundSource)
         {
             foreach (SoundSourceTab tab in mTabs)
@@ -437,6 +456,10 @@ namespace MarathonSoundGen.Forms
         {
             return string.IsNullOrWhiteSpace(soundSource.SoundBehavior.SoundName) ? "New SoundSource" : soundSource.SoundBehavior.SoundName;
         }
+
+        #endregion
+
+        #region User Prompts
 
         private static string PromptSelectSoundFile()
         {
@@ -542,6 +565,8 @@ namespace MarathonSoundGen.Forms
         {
             MessageBox.Show("No sounds file is loaded. Please load a classic Macintosh-formatted Marathon sounds file or Aleph One .sndA file first.", "No Sounds File Loaded", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
+
+        #endregion
 
         #endregion
 
