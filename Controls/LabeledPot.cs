@@ -1,4 +1,5 @@
-﻿using NAudio.Gui;
+﻿using MarathonSoundsPlayer;
+using NAudio.Gui;
 using System.ComponentModel;
 
 namespace MarathonSoundGen.Controls
@@ -17,11 +18,11 @@ namespace MarathonSoundGen.Controls
         }
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-        public double Value
+        public float Value
         {
             get
             {
-                return pot.Value;
+                return (float)pot.Value;
             }
             set
             {
@@ -29,14 +30,32 @@ namespace MarathonSoundGen.Controls
             }
         }
 
+        public SoundPropertyName ParamType
+        {
+            get
+            {
+                return mParamType;
+            }
+        }
+
+        #endregion
+
+        #region Private Properties
+
+        private SoundPropertyName mParamType;
+
         #endregion
 
         #region Constructor
 
-        public LabeledPot(string title)
+        public LabeledPot(FloatParameter parameter)
         {
             InitializeComponent();
-            title_Label.Text = title;
+            mParamType = parameter.Name;
+            title_Label.Text = parameter.Name.ToString();
+            Pot.Minimum = parameter.Min;
+            Pot.Maximum = parameter.Max;
+            Pot.Value = parameter.Default;
             this.HandleCreated += LabeledPot_HandleCreated;
         }
 
@@ -58,7 +77,7 @@ namespace MarathonSoundGen.Controls
         {
             double oldVal = pot.Value;
 
-            if (double.TryParse(value_TextBox.Text, out double result))
+            if (float.TryParse(value_TextBox.Text, out float result))
             {
                 if (result >= pot.Minimum && result <= pot.Maximum)
                 {

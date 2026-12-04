@@ -32,7 +32,7 @@ namespace MarathonSoundGen.Controls.Effects
             Text = "Bypass",
         };
 
-        protected LabeledPot mix_Pot = new LabeledPot("Dry/Wet");
+        //protected LabeledPot mix_Pot = new LabeledPot("Dry/Wet");
 
         #endregion
 
@@ -51,11 +51,11 @@ namespace MarathonSoundGen.Controls.Effects
             this.Controls.Add(controls_Table);
             bypass_CheckBox.CheckedChanged += BypassChanged;
             controls_Table.Controls.Add(bypass_CheckBox);
-            mix_Pot.Pot.Minimum = 0;
-            mix_Pot.Pot.Maximum = 1;
-            mix_Pot.Pot.Value = 1;
-            mix_Pot.Pot.ValueChanged += MixPot_ValueChanged;
-            controls_Table.Controls.Add(mix_Pot);
+            //mix_Pot.Pot.Minimum = 0;
+            //mix_Pot.Pot.Maximum = 1;
+            //mix_Pot.Pot.Value = 1;
+            //mix_Pot.Pot.ValueChanged += MixPot_ValueChanged;
+            //controls_Table.Controls.Add(mix_Pot);
 
             foreach (IEffectParameter p in UserParameters)
             {
@@ -65,13 +65,13 @@ namespace MarathonSoundGen.Controls.Effects
                 {
                     case EffectParameter<float> fParam:
 
-                        LabeledPot pot = new LabeledPot(fParam.Name);
-                        pot.Pot.Maximum = fParam.MaxValue;
-                        pot.Pot.Minimum = fParam.MinValue;
-                        pot.Pot.Value = fParam.DefaultValue;
-                        pot.Pot.ValueChanged += Pot_ValueChanged;
-                        userControl = pot;
-                        p.Control = pot;
+                        //LabeledPot pot = new LabeledPot(fParam.Name);
+                        //pot.Pot.Maximum = fParam.MaxValue;
+                        //pot.Pot.Minimum = fParam.MinValue;
+                        //pot.Pot.Value = fParam.DefaultValue;
+                        //pot.Pot.ValueChanged += Pot_ValueChanged;
+                        //userControl = pot;
+                        //p.Control = pot;
 
                         break;
 
@@ -97,7 +97,7 @@ namespace MarathonSoundGen.Controls.Effects
                         throw new NotSupportedException("Unsupported effect parameter type: " + p.ValueType.FullName);
                 }
 
-                controls_Table.Controls.Add(userControl);
+                //controls_Table.Controls.Add(userControl);
             }
 
             UpdateValues();
@@ -129,7 +129,7 @@ namespace MarathonSoundGen.Controls.Effects
 
         private void MixPot_ValueChanged(object? sender, EventArgs e)
         {
-            Mix = (float)mix_Pot.Value;
+            //Mix = (float)mix_Pot.Value;
             HandleEffectChanged();
         }
 

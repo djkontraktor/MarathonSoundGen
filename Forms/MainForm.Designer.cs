@@ -39,7 +39,8 @@
             redoToolStripMenuItem = new ToolStripMenuItem();
             soundScape_dropDownButton = new ToolStripDropDownButton();
             playAllToolStripMenuItem = new ToolStripMenuItem();
-            addSoundSourceToolStripMenuItem = new ToolStripMenuItem();
+            addAmbientSoundToolStripMenuItem = new ToolStripMenuItem();
+            addPlatformToolStripMenuItem = new ToolStripMenuItem();
             removeCurrentSoundSourceToolStripMenuItem = new ToolStripMenuItem();
             addEffectToolStripMenuItem = new ToolStripMenuItem();
             reverbToolStripMenuItem = new ToolStripMenuItem();
@@ -66,7 +67,7 @@
             removeCurrentEffectToolStripMenuItem = new ToolStripMenuItem();
             currentSoundFile_toolStripLabel = new ToolStripLabel();
             soundSources_TabControl = new TabControl();
-            addPlatformToolStripMenuItem = new ToolStripMenuItem();
+            addRandomSoundToolStripMenuItem = new ToolStripMenuItem();
             toolStrip.SuspendLayout();
             SuspendLayout();
             // 
@@ -145,7 +146,7 @@
             // soundScape_dropDownButton
             // 
             soundScape_dropDownButton.DisplayStyle = ToolStripItemDisplayStyle.Text;
-            soundScape_dropDownButton.DropDownItems.AddRange(new ToolStripItem[] { playAllToolStripMenuItem, addSoundSourceToolStripMenuItem, addPlatformToolStripMenuItem, removeCurrentSoundSourceToolStripMenuItem, addEffectToolStripMenuItem, removeCurrentEffectToolStripMenuItem });
+            soundScape_dropDownButton.DropDownItems.AddRange(new ToolStripItem[] { playAllToolStripMenuItem, addAmbientSoundToolStripMenuItem, addRandomSoundToolStripMenuItem, addPlatformToolStripMenuItem, removeCurrentSoundSourceToolStripMenuItem, addEffectToolStripMenuItem, removeCurrentEffectToolStripMenuItem });
             soundScape_dropDownButton.ImageTransparentColor = Color.Magenta;
             soundScape_dropDownButton.Name = "soundScape_dropDownButton";
             soundScape_dropDownButton.Size = new Size(85, 22);
@@ -159,13 +160,19 @@
             playAllToolStripMenuItem.Text = "Play/Stop All Sound Sources";
             playAllToolStripMenuItem.Click += AllSoundSources_TogglePlaybackClick;
             // 
-            // addSoundSourceToolStripMenuItem
+            // addAmbientSoundToolStripMenuItem
             // 
-            addSoundSourceToolStripMenuItem.Name = "addSoundSourceToolStripMenuItem";
-            addSoundSourceToolStripMenuItem.ShortcutKeys = Keys.Control | Keys.N;
-            addSoundSourceToolStripMenuItem.Size = new Size(288, 22);
-            addSoundSourceToolStripMenuItem.Text = "Add Sound Source";
-            addSoundSourceToolStripMenuItem.Click += AddSoundSourceClick;
+            addAmbientSoundToolStripMenuItem.Name = "addAmbientSoundToolStripMenuItem";
+            addAmbientSoundToolStripMenuItem.Size = new Size(288, 22);
+            addAmbientSoundToolStripMenuItem.Text = "Add Ambient Sound";
+            addAmbientSoundToolStripMenuItem.Click += AddAmbientSoundClick;
+            // 
+            // addPlatformToolStripMenuItem
+            // 
+            addPlatformToolStripMenuItem.Name = "addPlatformToolStripMenuItem";
+            addPlatformToolStripMenuItem.Size = new Size(288, 22);
+            addPlatformToolStripMenuItem.Text = "Add Platform";
+            addPlatformToolStripMenuItem.Click += AddPlatformClick;
             // 
             // removeCurrentSoundSourceToolStripMenuItem
             // 
@@ -353,14 +360,13 @@
             soundSources_TabControl.SelectedIndex = 0;
             soundSources_TabControl.Size = new Size(933, 494);
             soundSources_TabControl.TabIndex = 2;
-            soundSources_TabControl.SelectedIndexChanged += TabSwitched;
             // 
-            // addPlatformToolStripMenuItem
+            // addRandomSoundToolStripMenuItem
             // 
-            addPlatformToolStripMenuItem.Name = "addPlatformToolStripMenuItem";
-            addPlatformToolStripMenuItem.Size = new Size(288, 22);
-            addPlatformToolStripMenuItem.Text = "Add Platform";
-            addPlatformToolStripMenuItem.Click += AddPlatformClick;
+            addRandomSoundToolStripMenuItem.Name = "addRandomSoundToolStripMenuItem";
+            addRandomSoundToolStripMenuItem.Size = new Size(288, 22);
+            addRandomSoundToolStripMenuItem.Text = "Add Random Sound";
+            addRandomSoundToolStripMenuItem.Click += AddRandomSoundClick;
             // 
             // MainForm
             // 
@@ -393,7 +399,7 @@
         private System.Windows.Forms.ToolStripMenuItem playAllToolStripMenuItem;
         private System.Windows.Forms.ToolStripLabel currentSoundFile_toolStripLabel;
         private System.Windows.Forms.TabControl soundSources_TabControl;
-        private System.Windows.Forms.ToolStripMenuItem addSoundSourceToolStripMenuItem;
+        private System.Windows.Forms.ToolStripMenuItem addAmbientSoundToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem removeCurrentSoundSourceToolStripMenuItem;
         private ToolStripMenuItem addEffectToolStripMenuItem;
         private ToolStripMenuItem removeCurrentEffectToolStripMenuItem;
@@ -420,6 +426,7 @@
         private ToolStripMenuItem tremoloToolStripMenuItem;
         private ToolStripMenuItem auditionGenerateSoundDefinitioncsvToolStripMenuItem;
         private ToolStripMenuItem addPlatformToolStripMenuItem;
+        private ToolStripMenuItem addRandomSoundToolStripMenuItem;
     }
 }
 

@@ -1,13 +1,14 @@
 using MarathonFileUtils.Sounds;
 using MarathonFileUtils.Sounds.DataStructures;
+using MarathonFileUtils.Sounds.SoundsFiles;
 using MarathonSoundGen.Controls;
-using MarathonSoundGen.Controls.Effects;
 using MarathonSoundsPlayer;
 using MarathonSoundsPlayer.Interfaces;
 using MarathonSoundsPlayer.SoundBehavior;
 using MarathonSoundsPlayer.SoundProperties;
 using NAudio.Effects;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace MarathonSoundGen.Forms
 {
@@ -16,15 +17,14 @@ namespace MarathonSoundGen.Forms
 
         #region Public Properties
 
-        public Dictionary<TabPage, SoundSource> SoundSourcePages = new Dictionary<TabPage, SoundSource>();
+        public readonly BindingList<SoundSource> mSoundSources;
+        private readonly List<SoundSourceTab> mTabs;
 
         #endregion
 
         #region Private Properties
 
         private readonly SoundEngine mSoundEngine;
-
-        private TabPage mSelectedPage;
 
         #endregion
 
@@ -33,9 +33,12 @@ namespace MarathonSoundGen.Forms
         public MainForm()
         {
             InitializeComponent();
+
+            mSoundSources = new BindingList<SoundSource>();
+            mTabs = new List<SoundSourceTab>();
+
             this.FormClosing += MainForm_FormClosing;
             mSoundEngine = new SoundEngine(44100, 50);
-            EnsureValidSelectedTab();
         }
 
         private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
@@ -57,14 +60,8 @@ namespace MarathonSoundGen.Forms
 
                 foreach (SoundSource soundSource in soundSources)
                 {
-                    SoundSourceTabPage tabPage = new SoundSourceTabPage(soundSource, SoundSourceType.Ambient);
-                    tabPage.SoundPropertyChanged += SoundPropertyChanged;
-                    tabPage.SampleChanged += SampleChanged;
-                    tabPage.PlaybackToggled += PlaybackToggled;
-                    SoundSourcePages.Add(tabPage, soundSource);
+                    AddSoundSource(soundSource);
                 }
-
-                UpdateControls();
             }
         }
 
@@ -74,7 +71,7 @@ namespace MarathonSoundGen.Forms
 
             if (!string.IsNullOrWhiteSpace(filePath))
             {
-                mSoundEngine.SaveToFile(filePath, SoundSourcePages.Values.ToList());
+                mSoundEngine.SaveToFile(filePath, mSoundSources.ToList());
             }
         }
 
@@ -108,19 +105,19 @@ namespace MarathonSoundGen.Forms
         {
             if (mSoundEngine.SoundsFileLoaded)
             {
-                bool[] votes = SoundSourcePages.Select(src => src.Value.SoundBehavior.Playing).ToArray();
+                bool[] votes = mSoundSources.Select(src => src.SoundBehavior.Active).ToArray();
 
                 bool majorityPlaying = (votes.Length > 0) && ((votes.Count(vote => vote) * 2) >= votes.Length);
 
-                foreach (KeyValuePair<TabPage, SoundSource> src in SoundSourcePages)
+                foreach (SoundSource src in mSoundSources)
                 {
                     if (majorityPlaying)
                     {
-                        src.Value.Stop();
+                        src.Stop();
                     }
                     else
                     {
-                        src.Value.Start();
+                        src.Start();
                     }
                 }
             }
@@ -130,19 +127,31 @@ namespace MarathonSoundGen.Forms
             }
         }
 
-        private void AddSoundSourceClick(object sender, EventArgs e)
+        private void AddAmbientSoundClick(object sender, EventArgs e)
         {
             if (mSoundEngine.SoundsFileLoaded)
             {
-                SoundSlot firstSlot = mSoundEngine.SoundsFile.SoundSlots.First();
-                SoundSourceTabPage tabPage = new SoundSourceTabPage(mSoundEngine.Format, SoundSourceType.Ambient) { Text = firstSlot.ID.Name, };
-                tabPage.SoundPropertyChanged += SoundPropertyChanged;
-                tabPage.SampleChanged += SampleChanged;
-                tabPage.PlaybackToggled += PlaybackToggled;
-                EnvironmentalSoundProperties defaultProperties = new EnvironmentalSoundProperties(mSoundEngine, firstSlot, 1, 0, 0, 1, 0, 0, 0, 0, 0, new ObservableCollection<IAudioEffect>());
-                ISoundBehavior defaultBehavior = new AmbientSoundBehavior(defaultProperties);
-                SoundSourcePages.Add(tabPage, new SoundSource(defaultBehavior));
-                UpdateControls();
+                SoundSlot firstSlot = GetFirstValidSoundSlot(mSoundEngine.SoundsFile);
+                ISoundBehavior defaultBehavior = new AmbientSoundBehavior(mSoundEngine, firstSlot);
+                SoundSource item = new SoundSource(defaultBehavior);
+                SoundSourceTab newTab = AddSoundSource(item);
+                soundSources_TabControl.SelectedTab = newTab.Page;
+            }
+            else
+            {
+                ShowLoadSoundsFileErrorDialog();
+            }
+        }
+
+        private void AddRandomSoundClick(object sender, EventArgs e)
+        {
+            if (mSoundEngine.SoundsFileLoaded)
+            {
+                SoundSlot firstSlot = GetFirstValidSoundSlot(mSoundEngine.SoundsFile);
+                ISoundBehavior defaultBehavior = new RandomSoundBehavior(mSoundEngine, firstSlot);
+                SoundSource item = new SoundSource(defaultBehavior);
+                SoundSourceTab newTab = AddSoundSource(item);
+                soundSources_TabControl.SelectedTab = newTab.Page;
             }
             else
             {
@@ -154,188 +163,11 @@ namespace MarathonSoundGen.Forms
         {
             if (mSoundEngine.SoundsFileLoaded)
             {
-                SoundSlot firstSlot = mSoundEngine.SoundsFile.SoundSlots.First();
-                SoundSourceTabPage tabPage = new SoundSourceTabPage(mSoundEngine.Format, SoundSourceType.Platform) { Text = firstSlot.ID.Name, };
-                tabPage.SoundPropertyChanged += PlatformPropertyChanged;
-                tabPage.SampleChanged += SampleChanged;
-                tabPage.PlaybackToggled += PlaybackToggled;
-                PlatformSoundProperties defaultProperties = new PlatformSoundProperties(mSoundEngine, firstSlot, firstSlot, firstSlot, firstSlot, firstSlot, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, new ObservableCollection<IAudioEffect>());
-                ISoundBehavior defaultBehavior = new PlatformSoundBehavior(defaultProperties);
-                SoundSourcePages.Add(tabPage, new SoundSource(defaultBehavior));
-                UpdateControls();
-            }
-            else
-            {
-                ShowLoadSoundsFileErrorDialog();
-            }
-        }
-
-        private void SoundPropertyChanged(object sender, EventArgs e)
-        {
-            SoundSourceTabPage page = sender as SoundSourceTabPage;
-            SoundSource source = SoundSourcePages[page];
-
-            ObservableCollection<IAudioEffect> effects = new ObservableCollection<IAudioEffect>(source.SoundBehavior.Effects);
-            ISoundBehavior newBehavior;
-
-            if (page.RandomChecked)
-            {
-                RandomSoundProperties properties = new RandomSoundProperties(mSoundEngine, source.SoundBehavior.CurrentSound,
-                    page.PotControl.Volume, page.PotControl.DeltaVolume, page.PotControl.DeltaVolumeOffset,
-                    page.PotControl.Pitch, page.PotControl.DeltaPitch, page.PotControl.DeltaPitchOffset,
-                    page.PotControl.Pan, page.PotControl.DeltaPan, page.PotControl.DeltaPanOffset,
-                    page.PotControl.Period, page.PotControl.DeltaPeriod, page.PotControl.DeltaPeriodOffset, effects);
-
-                newBehavior = new RandomSoundBehavior(properties);
-            }
-            else
-            {
-                EnvironmentalSoundProperties properties = new EnvironmentalSoundProperties(mSoundEngine, source.SoundBehavior.CurrentSound,
-                    page.PotControl.Volume, page.PotControl.DeltaVolume, page.PotControl.DeltaVolumeOffset,
-                    page.PotControl.Pitch, page.PotControl.DeltaPitch, page.PotControl.DeltaPitchOffset,
-                    page.PotControl.Pan, page.PotControl.DeltaPan, page.PotControl.DeltaPanOffset, effects);
-
-                newBehavior = new AmbientSoundBehavior(properties);
-            }
-
-            source.SoundBehavior = newBehavior;
-
-            foreach (KeyValuePair<EffectTabPage, IAudioEffect> effect in page.EffectsControl.EffectPages)
-            {
-                EffectTabPage etp = effect.Key;
-
-                int effectIndex = source.SoundBehavior.Effects.IndexOf(effect.Value);
-
-                if (source.SoundBehavior.Effects[effectIndex] is ReverbEffect reverb)
-                {
-                    List<IUserSetting> reverbSettings = etp.UserSettings.Where(s => s.EffectName.Equals("Reverb")).ToList();
-
-                    reverb.Bypass = etp.Bypassed;
-                    reverb.Mix = etp.Mix;
-                    reverb.RoomSize = (float)(reverbSettings.Where(r => r.ParamName.Equals("Room Size")).FirstOrDefault().UntypedValue);
-                    reverb.Damping = (float)(reverbSettings.Where(r => r.ParamName.Equals("Damping")).FirstOrDefault().UntypedValue);
-                    reverb.Width = (float)(reverbSettings.Where(r => r.ParamName.Equals("Width")).FirstOrDefault().UntypedValue);
-                }
-
-                if (source.SoundBehavior.Effects[effectIndex] is AutomaticGainControlEffect agc)
-                {
-                    List<IUserSetting> agcSettings = etp.UserSettings.Where(s => s.EffectName.Equals("Automatic Gain Control")).ToList();
-
-                    agc.Bypass = etp.Bypassed;
-                    agc.Mix = etp.Mix;
-                    agc.TargetDb = (float)(agcSettings.Where(r => r.ParamName.Equals("Target (dB)")).FirstOrDefault().UntypedValue);
-                    agc.MaxGainDb = (float)(agcSettings.Where(r => r.ParamName.Equals("Max Gain (dB)")).FirstOrDefault().UntypedValue);
-                    agc.MinGainDb = (float)(agcSettings.Where(r => r.ParamName.Equals("Min Gain (dB)")).FirstOrDefault().UntypedValue);
-                    agc.RmsWindowMs = (float)(agcSettings.Where(r => r.ParamName.Equals("RMS Detector Window (ms)")).FirstOrDefault().UntypedValue);
-                    agc.UseVoiceDetection = (bool)(agcSettings.Where(r => r.ParamName.Equals("Voice Detection")).FirstOrDefault().UntypedValue);
-                    agc.AttackMs = (float)(agcSettings.Where(r => r.ParamName.Equals("Attack (ms)")).FirstOrDefault().UntypedValue);
-                    agc.ReleaseMs = (float)(agcSettings.Where(r => r.ParamName.Equals("Release (ms)")).FirstOrDefault().UntypedValue);
-                }
-            }
-
-            source.Start();
-        }
-
-        private void PlatformPropertyChanged(object sender, EventArgs e)
-        {
-            SoundSourceTabPage page = sender as SoundSourceTabPage;
-            SoundSource source = SoundSourcePages[page];
-
-            ObservableCollection<IAudioEffect> effects = new ObservableCollection<IAudioEffect>(source.SoundBehavior.Effects);
-            ISoundBehavior newBehavior;
-
-            PlatformSoundProperties properties = new PlatformSoundProperties(mSoundEngine,
-                source.SoundBehavior.PlatformStartExtendSound, source.SoundBehavior.PlatformStartRetractSound, source.SoundBehavior.PlatformStopExtendSound, source.SoundBehavior.PlatformStopRetractSound, source.SoundBehavior.PlatformRunningSound,
-                    page.PlatPotControl.ExtendedVolume, page.PlatPotControl.RetractedVolume, page.PlatPotControl.Pitch,
-                    page.PlatPotControl.ExtendedPan, page.PlatPotControl.RetractedPan, page.PlatPotControl.ExtendSpeed_WU_s, page.PlatPotControl.RetractSpeed_WU_s,
-                    page.PlatPotControl.ExtendDelay_s, page.PlatPotControl.RetractDelay_s, page.PlatPotControl.Distance_WU, effects);
-
-            newBehavior = new PlatformSoundBehavior(properties);
-
-            source.SoundBehavior = newBehavior;
-
-            foreach (KeyValuePair<EffectTabPage, IAudioEffect> effect in page.EffectsControl.EffectPages)
-            {
-                EffectTabPage etp = effect.Key;
-
-                int effectIndex = source.SoundBehavior.Effects.IndexOf(effect.Value);
-
-                if (source.SoundBehavior.Effects[effectIndex] is ReverbEffect reverb)
-                {
-                    List<IUserSetting> reverbSettings = etp.UserSettings.Where(s => s.EffectName.Equals("Reverb")).ToList();
-
-                    reverb.Bypass = etp.Bypassed;
-                    reverb.Mix = etp.Mix;
-                    reverb.RoomSize = (float)(reverbSettings.Where(r => r.ParamName.Equals("Room Size")).FirstOrDefault().UntypedValue);
-                    reverb.Damping = (float)(reverbSettings.Where(r => r.ParamName.Equals("Damping")).FirstOrDefault().UntypedValue);
-                    reverb.Width = (float)(reverbSettings.Where(r => r.ParamName.Equals("Width")).FirstOrDefault().UntypedValue);
-                }
-
-                if (source.SoundBehavior.Effects[effectIndex] is AutomaticGainControlEffect agc)
-                {
-                    List<IUserSetting> agcSettings = etp.UserSettings.Where(s => s.EffectName.Equals("Automatic Gain Control")).ToList();
-
-                    agc.Bypass = etp.Bypassed;
-                    agc.Mix = etp.Mix;
-                    agc.TargetDb = (float)(agcSettings.Where(r => r.ParamName.Equals("Target (dB)")).FirstOrDefault().UntypedValue);
-                    agc.MaxGainDb = (float)(agcSettings.Where(r => r.ParamName.Equals("Max Gain (dB)")).FirstOrDefault().UntypedValue);
-                    agc.MinGainDb = (float)(agcSettings.Where(r => r.ParamName.Equals("Min Gain (dB)")).FirstOrDefault().UntypedValue);
-                    agc.RmsWindowMs = (float)(agcSettings.Where(r => r.ParamName.Equals("RMS Detector Window (ms)")).FirstOrDefault().UntypedValue);
-                    agc.UseVoiceDetection = (bool)(agcSettings.Where(r => r.ParamName.Equals("Voice Detection")).FirstOrDefault().UntypedValue);
-                    agc.AttackMs = (float)(agcSettings.Where(r => r.ParamName.Equals("Attack (ms)")).FirstOrDefault().UntypedValue);
-                    agc.ReleaseMs = (float)(agcSettings.Where(r => r.ParamName.Equals("Release (ms)")).FirstOrDefault().UntypedValue);
-                }
-            }
-
-            source.Start();
-        }
-
-        private void SampleChanged(object sender, EventArgs e)
-        {
-            SoundSourceTabPage page = sender as SoundSourceTabPage;
-            SoundSource source = SoundSourcePages[page];
-
-            if (source.SoundBehavior is RandomSoundBehavior || source.SoundBehavior is AmbientSoundBehavior)
-            {
-                try
-                {
-                    source.SoundBehavior.CurrentSound = mSoundEngine.SoundsFile.SoundSlots.Where(s => s.ID == page.SampleControl.SelectedId).First();
-                }
-                catch (Exception ex)
-                {
-
-                }
-            }
-            else if (source.SoundBehavior is PlatformSoundBehavior psb)
-            {
-                try
-                {
-                    source.SoundBehavior.PlatformStartExtendSound = mSoundEngine.SoundsFile.SoundSlots.Where(s => s.ID == page.PlatSampleControl.StartExtendSound).First();
-                    source.SoundBehavior.PlatformStopExtendSound = mSoundEngine.SoundsFile.SoundSlots.Where(s => s.ID == page.PlatSampleControl.StopExtendSound).First();
-                    source.SoundBehavior.PlatformStartRetractSound = mSoundEngine.SoundsFile.SoundSlots.Where(s => s.ID == page.PlatSampleControl.StartRetractSound).First();
-                    source.SoundBehavior.PlatformStopRetractSound = mSoundEngine.SoundsFile.SoundSlots.Where(s => s.ID == page.PlatSampleControl.StopRetractSound).First();
-                }
-                catch (Exception ex)
-                {
-
-                }
-            }
-        }
-
-        private void PlaybackToggled(object sender, EventArgs e)
-        {
-            if (mSoundEngine.SoundsFileLoaded)
-            {
-                SoundSourceTabPage page = sender as SoundSourceTabPage;
-
-                if (SoundSourcePages[page].SoundBehavior.Playing)
-                {
-                    SoundSourcePages[page].Stop();
-                }
-                else
-                {
-                    SoundSourcePages[page].Start();
-                }
+                SoundSlot firstSlot = GetFirstValidSoundSlot(mSoundEngine.SoundsFile);
+                ISoundBehavior defaultBehavior = new PlatformSoundBehavior(mSoundEngine, firstSlot);
+                SoundSource item = new SoundSource(defaultBehavior);
+                SoundSourceTab newTab = AddSoundSource(item);
+                soundSources_TabControl.SelectedTab = newTab.Page;
             }
             else
             {
@@ -345,34 +177,19 @@ namespace MarathonSoundGen.Forms
 
         private void RemoveSoundSourceClick(object sender, EventArgs e)
         {
-            if (mSelectedPage == null || !soundSources_TabControl.TabPages.Contains(mSelectedPage))
+            TabPage selectedPage = soundSources_TabControl.SelectedTab;
+
+            if (selectedPage == null)
             {
                 return;
             }
 
-            bool removingSelectedPage = ReferenceEquals(soundSources_TabControl.SelectedTab, mSelectedPage);
+            SoundSourceTab tab = selectedPage.Tag as SoundSourceTab;
 
-            int removedIndex = soundSources_TabControl.TabPages.IndexOf(mSelectedPage);
-
-            SoundSourcePages[mSelectedPage].Dispose();
-            SoundSourcePages.Remove(mSelectedPage);
-
-            if (soundSources_TabControl.TabPages.Count == 0)
+            if (tab != null)
             {
-                SetCurrentTabPage(null);
-                UpdateControls();
-                return;
+                RemoveSoundSource(tab);
             }
-
-            if (removingSelectedPage || soundSources_TabControl.SelectedTab == null)
-            {
-                int replacementIndex = Math.Min(removedIndex, soundSources_TabControl.TabPages.Count - 1);
-
-                soundSources_TabControl.SelectedIndex = replacementIndex;
-            }
-
-            EnsureValidSelectedTab();
-            UpdateControls();
         }
 
         private void AddReverbEffect(object sender, EventArgs e)
@@ -508,102 +325,117 @@ namespace MarathonSoundGen.Forms
 
         private void AddEffectBase(IAudioEffect effect)
         {
-            if (mSelectedPage == null || !soundSources_TabControl.TabPages.Contains(mSelectedPage))
+            TabPage selectedPage = soundSources_TabControl.SelectedTab;
+
+            if (selectedPage == null)
             {
                 return;
             }
 
-            SoundSourcePages[mSelectedPage].SoundBehavior.Effects.Add(effect);
-            SoundSourceTabPage page = mSelectedPage as SoundSourceTabPage;
+            SoundSourceTab tab = selectedPage.Tag as SoundSourceTab;
 
-            page.EffectsControl.AddEffect(effect);
-
-            EnsureValidSelectedTab();
-            UpdateControls();
-        }
-
-        private void TabSwitched(object sender, EventArgs e)
-        {
-            // SelectedTab can be temporarily null while tabs are being added or removed.
-            if (soundSources_TabControl.SelectedTab != null)
+            if (tab != null)
             {
-                SetCurrentTabPage(soundSources_TabControl.SelectedTab);
-                return;
+                tab.SoundSource.SoundBehavior.Effects.Add(effect);
             }
-
-            // If pages still exist, wait until WinForms finishes updating the control.
-            if (soundSources_TabControl.TabPages.Count > 0 && soundSources_TabControl.IsHandleCreated)
-            {
-                soundSources_TabControl.BeginInvoke((Action)EnsureValidSelectedTab);
-            }
-            else
-            {
-                SetCurrentTabPage(null);
-            }
-        }
-
-        private void SetCurrentTabPage(TabPage tabPage)
-        {
-            if (ReferenceEquals(mSelectedPage, tabPage))
-            {
-                return;
-            }
-
-            mSelectedPage = tabPage;
-
-            // Perform any work required when the effective tab changes.
-            CurrentTabPageChanged(mSelectedPage);
-        }
-
-        private void CurrentTabPageChanged(TabPage currentTabPage)
-        {
-            if (currentTabPage == null)
-            {
-                // There are truly no pages in the TabControl.
-                return;
-            }
-
-            // currentTabPage is the currently displayed page.
-            string pageName = currentTabPage.Name;
-            string pageText = currentTabPage.Text;
-        }
-
-        private void EnsureValidSelectedTab()
-        {
-            if (soundSources_TabControl.IsDisposed)
-            {
-                return;
-            }
-
-            if (soundSources_TabControl.TabPages.Count == 0)
-            {
-                SetCurrentTabPage(null);
-                return;
-            }
-
-            // Select the first page if WinForms currently has no valid selection.
-            if (soundSources_TabControl.SelectedIndex < 0)
-            {
-                soundSources_TabControl.SelectedIndex = 0;
-            }
-
-            SetCurrentTabPage(soundSources_TabControl.SelectedTab);
         }
 
         #endregion
 
         #region Private Methods
 
-        private void UpdateControls()
+        private SoundSlot GetFirstValidSoundSlot(SoundsFile soundsFile)
         {
-            this.soundSources_TabControl.TabPages.Clear();
-
-            foreach (SoundSourceTabPage page in SoundSourcePages.Keys)
+            foreach (SoundSlot slot in soundsFile.SoundSlots)
             {
-                this.soundSources_TabControl.TabPages.Add(page);
+                if (slot.Samples.Count != 0)
+                {
+                    return slot;
+                }
             }
 
-            EnsureValidSelectedTab();
+            return null;
+        }
+
+        private SoundSourceTab AddSoundSource(SoundSource soundSource)
+        {
+            ArgumentNullException.ThrowIfNull(soundSource);
+
+            SoundSourceControl editor = new SoundSourceControl(soundSource, mSoundEngine.SoundsFile);
+            editor.Dock = DockStyle.Fill;
+
+            TabPage page = new TabPage();
+            page.Text = GetTabTitle(soundSource);
+            page.Controls.Add(editor);
+
+            SoundSourceTab tab = new SoundSourceTab(soundSource, page, editor);
+
+            // Optionally make the association directly accessible
+            // from the TabPage itself.
+            page.Tag = tab;
+
+            mSoundSources.Add(soundSource);
+            mTabs.Add(tab);
+            soundSources_TabControl.TabPages.Add(page);
+
+            soundSource.SoundBehavior.PropertyChanged += SoundSource_PropertyChanged;
+
+            return tab;
+        }
+
+        private void RemoveSoundSource(SoundSourceTab tab)
+        {
+            if (tab == null)
+            {
+                return;
+            }
+
+            tab.SoundSource.SoundBehavior.PropertyChanged -= SoundSource_PropertyChanged;
+
+            soundSources_TabControl.TabPages.Remove(tab.Page);
+            mTabs.Remove(tab);
+            mSoundSources.Remove(tab.SoundSource);
+
+            tab.Editor.Dispose();
+            tab.Page.Dispose();
+        }
+
+        private void SoundSource_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            SoundSource soundSource = sender as SoundSource;
+
+            if (soundSource == null)
+            {
+                return;
+            }
+
+            if (e.PropertyName == "Name")
+            {
+                SoundSourceTab tab = FindTab(soundSource);
+
+                if (tab != null)
+                {
+                    tab.Page.Text = "Changed";
+                }
+            }
+        }
+
+        private SoundSourceTab FindTab(SoundSource soundSource)
+        {
+            foreach (SoundSourceTab tab in mTabs)
+            {
+                if (ReferenceEquals(tab.SoundSource, soundSource))
+                {
+                    return tab;
+                }
+            }
+
+            return null;
+        }
+
+        private static string GetTabTitle(SoundSource soundSource)
+        {
+            return string.IsNullOrWhiteSpace(soundSource.SoundBehavior.SoundName) ? "New SoundSource" : soundSource.SoundBehavior.SoundName;
         }
 
         private static string PromptSelectSoundFile()
