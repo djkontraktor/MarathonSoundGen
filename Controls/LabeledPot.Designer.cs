@@ -1,6 +1,6 @@
 ﻿namespace MarathonSoundGen.Controls
 {
-    partial class LabeledPot
+    partial class LabeledPot<T>
     {
         /// <summary> 
         /// Required designer variable.

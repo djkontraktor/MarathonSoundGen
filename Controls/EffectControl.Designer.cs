@@ -1,6 +1,6 @@
 ﻿namespace MarathonSoundGen.Controls
 {
-    partial class PotControl
+    partial class EffectControl
     {
         /// <summary> 
         /// Required designer variable.

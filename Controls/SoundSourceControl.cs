@@ -1,6 +1,9 @@
 ﻿using MarathonFileUtils.Sounds.SoundsFiles;
+using MarathonSoundGen.Controls.SoundSourceControls;
 using MarathonSoundsPlayer;
 using MarathonSoundsPlayer.Interfaces;
+using NAudio.Effects;
+using System.Collections.ObjectModel;
 
 namespace MarathonSoundGen.Controls
 {
@@ -22,8 +25,9 @@ namespace MarathonSoundGen.Controls
         #region Private Properties
 
         private SoundSource mSoundSource;
-        private PotControl mPotControl;
+        private SoundSourcePotControl mPotControl;
         private SampleControl mSampleControl;
+        private EffectControl mEffectControl;
         private SoundBehaviorType mType;
         private SoundsFile mSoundsFile;
 
@@ -69,13 +73,21 @@ namespace MarathonSoundGen.Controls
                     break;
             }
 
-            mPotControl = new PotControl(mType);
+            mPotControl = new SoundSourcePotControl(mType);
             mSampleControl = new SampleControl(mType, mSoundsFile);
+            mEffectControl = new EffectControl();
             mPotControl.Dock = DockStyle.Fill;
             mSampleControl.Dock = DockStyle.Fill;
             outer_SplitContainer.Panel1.Controls.Add(mSampleControl);
             sub_SplitContainer.Panel1.Controls.Add(mPotControl);
-            mSampleControl.SampleChanged = SampleChanged;
+            sub_SplitContainer.Panel2.Controls.Add(mEffectControl);
+            mSampleControl.SampleChanged += SampleChanged;
+            mEffectControl.EffectChanged += EffectChanged;
+        }
+
+        private void EffectChanged(object? sender, EventArgs e)
+        {
+            mSoundSource.SoundBehavior.Effects = new ObservableCollection<IAudioEffect>() { mEffectControl.Effect };
         }
 
         private void BindProperties()

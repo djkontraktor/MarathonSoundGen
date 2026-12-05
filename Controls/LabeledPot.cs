@@ -4,7 +4,7 @@ using System.ComponentModel;
 
 namespace MarathonSoundGen.Controls
 {
-    public partial class LabeledPot : UserControl
+    public partial class LabeledPot<T> : UserControl
     {
 
         #region Public Properties
@@ -30,7 +30,7 @@ namespace MarathonSoundGen.Controls
             }
         }
 
-        public SoundPropertyName ParamType
+        public T ParamType
         {
             get
             {
@@ -42,17 +42,17 @@ namespace MarathonSoundGen.Controls
 
         #region Private Properties
 
-        private SoundPropertyName mParamType;
+        private T mParamType;
 
         #endregion
 
         #region Constructor
 
-        public LabeledPot(FloatParameter parameter)
+        public LabeledPot(UserParameter<T, float> parameter)
         {
             InitializeComponent();
-            mParamType = parameter.Name;
-            title_Label.Text = parameter.Name.ToString();
+            mParamType = parameter.ID;
+            title_Label.Text = parameter.ID.ToString();
             Pot.Minimum = parameter.Min;
             Pot.Maximum = parameter.Max;
             Pot.Value = parameter.Default;

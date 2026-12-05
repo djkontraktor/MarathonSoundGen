@@ -383,7 +383,7 @@ namespace MarathonSoundGen.Forms
             page.Text = GetTabTitle(soundSource);
             page.Controls.Add(editor);
 
-            SoundSourceTab tab = new SoundSourceTab(soundSource, page, editor);
+            SoundSourceTab tab = new SoundSourceTab(soundSource, page, editor, new List<EffectTab>());
 
             // Optionally make the association directly accessible
             // from the TabPage itself.

@@ -2,9 +2,9 @@
 
 namespace MarathonSoundGen.Controls.Interfaces
 {
-    public interface IPotControl
+    public interface IPotControl<T>
     {
-        List<FloatParameter> Parameters { get; set; }
-        List<LabeledPot> Pots { get; set; }
+        List<UserParameter<T, float>> Parameters { get; }
+        List<LabeledPot<T>> Pots { get; }
     }
 }
