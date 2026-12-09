@@ -1,4 +1,6 @@
-﻿using MarathonSoundsPlayer;
+﻿using MarathonSoundGen.Controls.Bindings;
+using MarathonSoundGen.Controls.Interfaces;
+using MarathonSoundsPlayer;
 using MarathonSoundsPlayer.EffectsExtended;
 using MarathonSoundsPlayer.Interfaces;
 using NAudio.Gui;
@@ -24,6 +26,12 @@ namespace MarathonSoundGen.Controls
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public List<CheckBox> CheckBoxes { get; set; }
 
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public List<ComboBox> ComboBoxes { get; set; } = new List<ComboBox>();
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        public List<NumericUpDown> NumericUpDowns { get; set; } = new List<NumericUpDown>();
+
         #endregion
 
         #region Private Properties
@@ -36,7 +44,7 @@ namespace MarathonSoundGen.Controls
 
         private CheckBox mBypassCheckBox = new CheckBox { Name = "Bypass", Text = "Bypass", Appearance = Appearance.Button, Checked = false };
         private LabeledPot<string> mMixPot = new LabeledPot<string>(new UserParameter<string, float>("Mix", 1f, 0f, 1f));
-        private Dictionary<string, AudioEffectPotBinding> mPotBindings = new Dictionary<string, AudioEffectPotBinding>();
+        private Dictionary<string, IControlBinding> mBindings = new Dictionary<string, IControlBinding>();
 
         #endregion
 
@@ -81,8 +89,8 @@ namespace MarathonSoundGen.Controls
                 mBypassCheckBox,
             };
 
-            mMixPot.Pot.ValueChanged += MixChanged;
-            mBypassCheckBox.CheckedChanged += BypassChanged;
+            BindingHelpers.BindControl(mMixPot, "Mix", ref Effect, ref mBindings);
+            BindingHelpers.BindControl(mBypassCheckBox, "Bypass", ref Effect, ref mBindings);
 
             this.Controls.Add(mBypassCheckBox);
             this.Controls.Add(mMixPot);
@@ -126,19 +134,45 @@ namespace MarathonSoundGen.Controls
                 if (p is UserParameter<string, float> floatParam)
                 {
                     LabeledPot<string> pot = new LabeledPot<string>(floatParam);
+                    pot.RightClicked += Pot_RightClicked;
                     Pots.Add(pot);
                     mPanel.Controls.Add(pot);
-                    BindPot(pot, floatParam.Name);
+                    BindingHelpers.BindControl(pot, floatParam.Name, ref Effect, ref mBindings);
                 }
                 else if (p is UserParameter<string, bool> boolParam)
                 {
                     CheckBox cb = new CheckBox { Name = boolParam.ID, Text = boolParam.ID, Checked = boolParam.Default, Appearance = Appearance.Button };
                     CheckBoxes.Add(cb);
                     mPanel.Controls.Add(cb);
+                    BindingHelpers.BindControl(cb, boolParam.Name, ref Effect, ref mBindings);
+                }
+                else if (p is UserParameter<string, int> intSelParam)
+                {
+                    if (intSelParam.UseExplicitChoices)
+                    {
+                        ComboBox cbo = new ComboBox { Name = intSelParam.ID, DropDownStyle = ComboBoxStyle.DropDownList };
+                        ComboBoxes.Add(cbo);
+                        mPanel.Controls.Add(cbo);
+                        BindingHelpers.BindControl(cbo, intSelParam.Name, ref Effect, ref mBindings);
+                    }
+                    else
+                    {
+                        NumericUpDown nud = new NumericUpDown { Name = intSelParam.ID, Maximum = intSelParam.Max, Minimum = intSelParam.Min, Value = intSelParam.Default };
+                        NumericUpDowns.Add(nud);
+                        mPanel.Controls.Add(nud);
+                        BindingHelpers.BindControl(nud, intSelParam.Name, ref Effect, ref mBindings);
+                    }
+                    
                 }
             }
 
             this.Controls.Add(mPanel);
+        }
+
+        private void Pot_RightClicked(object? sender, EventArgs e)
+        {
+            LabeledPot<string> pot = sender as LabeledPot<string>;
+            pot.Default();
         }
 
         protected void HandleEffectChanged()
@@ -149,16 +183,6 @@ namespace MarathonSoundGen.Controls
             {
                 handler(this, EventArgs.Empty);
             }
-        }
-
-        private void BindPot(LabeledPot<string> pot, string paramName)
-        {
-            if (mPotBindings.TryGetValue(paramName, out AudioEffectPotBinding existingBinding) && mPotBindings[paramName] != null)
-            {
-                mPotBindings[paramName].Dispose();
-            }
-
-            mPotBindings[paramName] = new AudioEffectPotBinding(pot, Effect, paramName);
         }
 
         #endregion

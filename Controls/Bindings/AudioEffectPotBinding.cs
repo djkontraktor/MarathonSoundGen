@@ -2,9 +2,9 @@
 using System.ComponentModel;
 using System.Globalization;
 
-namespace MarathonSoundGen.Controls
+namespace MarathonSoundGen.Controls.Bindings
 {
-    public class AudioEffectPotBinding : IDisposable
+    public class AudioEffectPotBinding : AudioEffectBindingBase, IDisposable
     {
 
         #region Public Properties
@@ -14,25 +14,11 @@ namespace MarathonSoundGen.Controls
             get { return mPot; }
         }
 
-        public ObservableAudioEffect Effect
-        {
-            get { return mEffect; }
-        }
-
-        public string PropertyName
-        {
-            get { return mPropertyName; }
-        }
-
         #endregion
 
         #region Private Properties
 
         private readonly LabeledPot<string> mPot;
-        private readonly ObservableAudioEffect mEffect;
-        private readonly string mPropertyName;
-        private bool mUpdating;
-        private bool mDisposed;
 
         #endregion
 
@@ -41,32 +27,13 @@ namespace MarathonSoundGen.Controls
         public AudioEffectPotBinding(LabeledPot<string> pot, ObservableAudioEffect effect, string propertyName)
         {
             ArgumentNullException.ThrowIfNull(pot);
-            ArgumentNullException.ThrowIfNull(effect);
-
-            if (string.IsNullOrWhiteSpace(propertyName))
-            {
-                throw new ArgumentException("An effect property name is required.", nameof(propertyName));
-            }
-
-            if (!effect.ContainsProperty(propertyName))
-            {
-                throw new ArgumentException("Effect '" + effect.EffectType.FullName + "' does not have a public property named '" + propertyName + "'.", nameof(propertyName));
-            }
-
-            if (!effect.GetPropertyInfo(propertyName).CanWrite)
-            {
-                throw new ArgumentException("Effect property '" + propertyName + "' is read-only.", nameof(propertyName));
-            }
 
             mPot = pot;
-            mEffect = effect;
-            mPropertyName = propertyName;
 
             pot.Pot.ValueChanged += Pot_ValueChanged;
             pot.Disposed += Pot_Disposed;
-            effect.PropertyChanged += Effect_PropertyChanged;
 
-            UpdatePotFromEffect();
+            ConstructBase(effect, propertyName);
         }
 
         #endregion
@@ -94,7 +61,7 @@ namespace MarathonSoundGen.Controls
             }
         }
 
-        private void Effect_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        protected override void Effect_PropertyChanged(object sender, PropertyChangedEventArgs e)
         {
             if (mDisposed || mUpdating)
             {
@@ -106,10 +73,10 @@ namespace MarathonSoundGen.Controls
                 return;
             }
 
-            UpdatePotFromEffect();
+            UpdateControlFromEffect();
         }
 
-        private void UpdatePotFromEffect()
+        protected override void UpdateControlFromEffect()
         {
             if (mDisposed || mPot.IsDisposed)
             {
@@ -120,7 +87,7 @@ namespace MarathonSoundGen.Controls
             {
                 try
                 {
-                    mPot.BeginInvoke(new Action(UpdatePotFromEffect));
+                    mPot.BeginInvoke(new Action(UpdateControlFromEffect));
                 }
                 catch (InvalidOperationException)
                 {
@@ -166,7 +133,7 @@ namespace MarathonSoundGen.Controls
             Dispose();
         }
 
-        public void Dispose()
+        public override void Dispose()
         {
             if (mDisposed)
             {

@@ -16,7 +16,7 @@ namespace MarathonSoundGen.Controls
             new UserParameter<string, float>("MaxGainDb", 30f, -99f, 99f),
             new UserParameter<string, float>("MinGainDb", -20f, -99f, 99f),
             new UserParameter<string, float>("RmsWindowMs", 50f, 1f, 1000f),
-            new UserParameter<string, bool>("UseVoiceDetection", true, false, true),
+            new UserParameter<string, bool>("UseVoiceDetection", true),
             new UserParameter<string, float>("AttackMs", 50f, 1f, 1000f),
             new UserParameter<string, float>("ReleaseMs", 400f, 1f, 1000f),
         };
@@ -25,7 +25,7 @@ namespace MarathonSoundGen.Controls
         {
             new UserParameter<string, int>("BitDepth", 8, 1, 32),
             new UserParameter<string, int>("TargetSampleRate", 22050, 0, 96000),
-            new UserParameter<string, bool>("Smoothing", true, false, true),
+            new UserParameter<string, bool>("Smoothing", true),
         };
 
         public static readonly List<IUserParameter> ChorusParameters = new List<IUserParameter>
@@ -47,7 +47,7 @@ namespace MarathonSoundGen.Controls
             new UserParameter<string, float>("Ratio", 4f, 1f, 1000f),
             new UserParameter<string, float>("KneeDb", 6f, 0f, 100f),
             new UserParameter<string, float>("MakeUpGainDb", 0f, 0f, 100f),
-            new UserParameter<string, DetectorMode>("Detector", DetectorMode.Peak, DetectorMode.Peak, DetectorMode.Peak),
+            new UserParameter<string, DetectorMode>("Detector", DetectorMode.Peak),
             new UserParameter<string, float>("RmsWindowMs", 10f, 1f, 1000f),
             new UserParameter<string, float>("AttackMs", 10f, 1f, 1000f),
             new UserParameter<string, float>("ReleaseMs", 100f, 1f, 1000f),
@@ -55,7 +55,7 @@ namespace MarathonSoundGen.Controls
 
         public static readonly List<IUserParameter> ConvolutionReverbParameters = new List<IUserParameter>
         {
-            new UserParameter<string, int>("PartitionSize", 256, 128, 1024), // Only powers of two from 128 to 1024
+            new UserParameter<string, int>("PartitionSize", 128, new List<int> { 128, 256, 512, 1024 } ),
             // Need to provide it impulse response array float[], etc...
         };
 
@@ -78,10 +78,10 @@ namespace MarathonSoundGen.Controls
             new UserParameter<string, float>("DelayMs", 350f, 1f, 5000f),
             new UserParameter<string, float>("Feedback", 0.4f, 0f, 1f),
             new UserParameter<string, float>("Damping", 0f, 0f, 1f),
-            new UserParameter<string, bool>("TempoSync", false, false, true),
+            new UserParameter<string, bool>("TempoSync", false),
             new UserParameter<string, double>("Tempo", 120d, 1d, 1000d),
-            new UserParameter<string, NoteDivision>("Division", NoteDivision.Quarter, NoteDivision.Quarter, NoteDivision.Quarter),
-            new UserParameter<string, bool>("PingPong", false, false, true),
+            new UserParameter<string, NoteDivision>("Division", NoteDivision.Quarter),
+            new UserParameter<string, bool>("PingPong", false),
         };
 
         public static readonly List<IUserParameter> FlangerParameters = new List<IUserParameter>
@@ -109,8 +109,8 @@ namespace MarathonSoundGen.Controls
             new UserParameter<string, float>("CeilingDb", -0.3f, -100f, 0f),
             new UserParameter<string, float>("ReleaseMs", 50f, 1f, 1000f),
             new UserParameter<string, float>("LookaheadMs", 5f, 1f, 1000f),
-            new UserParameter<string, bool>("TruePeak", true, false, true),
-            new UserParameter<string, int>("OversampleFactor", 4, 1, 4), // only 1, 2, or 4
+            new UserParameter<string, bool>("TruePeak", true),
+            new UserParameter<string, int>("OversampleFactor", 4, new List<int> { 1, 2, 4 } ),
         };
 
         public static readonly List<IUserParameter> NoiseSuppressionParameters = new List<IUserParameter>
@@ -118,7 +118,7 @@ namespace MarathonSoundGen.Controls
             new UserParameter<string, float>("Aggressiveness", 1.5f, 0f, 100f),
             new UserParameter<string, float>("SpectralFloor", 0.08f, 0f, 1f),
             new UserParameter<string, float>("NoiseAdaptation", 0.05f, 0f, 1f),
-            new UserParameter<string, int>("FrameSize", 512, 256, 2048), // Only powers of two from 256 to 2048
+            new UserParameter<string, int>("FrameSize", 512, new List<int> { 256, 512, 1024, 2048 } ),
             // Supports multiple channel classes
         };
 
@@ -142,8 +142,8 @@ namespace MarathonSoundGen.Controls
         {
             new UserParameter<string, float>("DriveDb", 6f, 0.1f, 100f),
             new UserParameter<string, float>("OutputGainDb", 0f, -100f, 100f),
-            new UserParameter<string, SaturationCurve>("Curve", SaturationCurve.Tanh, SaturationCurve.Tanh, SaturationCurve.Tanh),
-            new UserParameter<string, int>("OversampleFactor", 4, 1, 4), // only 1, 2, or 4
+            new UserParameter<string, SaturationCurve>("Curve", SaturationCurve.Tanh),
+            new UserParameter<string, int>("OversampleFactor", 4, new List<int> { 1, 2, 4 } ),
         };
 
         public static readonly List<IUserParameter> StereoWidthParameters = new List<IUserParameter>
@@ -163,8 +163,8 @@ namespace MarathonSoundGen.Controls
         {
             new UserParameter<string, float>("Depth", 0.5f, 0f, 1f),
             new UserParameter<string, float>("RateHz", 5f, 0.1f, 10000f),
-            new UserParameter<string, LfoWaveform>("Waveform", LfoWaveform.Sine, LfoWaveform.Sine, LfoWaveform.Sine),
-            new UserParameter<string, bool>("AutoPan", false, false, true),
+            new UserParameter<string, LfoWaveform>("Waveform", LfoWaveform.Sine),
+            new UserParameter<string, bool>("AutoPan", false),
             // Support sync to tempo
         };
 

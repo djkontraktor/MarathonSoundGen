@@ -9,6 +9,8 @@ namespace MarathonSoundGen.Controls
 
         #region Public Properties
 
+        public EventHandler RightClicked;
+
         public Pot Pot
         {
             get
@@ -27,6 +29,15 @@ namespace MarathonSoundGen.Controls
             set
             {
                 pot.Value = value;
+                PotChanged(null, EventArgs.Empty);
+            }
+        }
+
+        public float DefaultValue
+        {
+            get
+            {
+                return mDefaultValue;
             }
         }
 
@@ -43,6 +54,7 @@ namespace MarathonSoundGen.Controls
         #region Private Properties
 
         private T mParamType;
+        private float mDefaultValue;
 
         #endregion
 
@@ -53,10 +65,22 @@ namespace MarathonSoundGen.Controls
             InitializeComponent();
             mParamType = parameter.ID;
             title_Label.Text = parameter.ID.ToString();
-            Pot.Minimum = parameter.Min;
+            Pot.Maximum = float.MaxValue;
+            Pot.Minimum = float.MinValue;
             Pot.Maximum = parameter.Max;
+            Pot.Minimum = parameter.Min;
             Pot.Value = parameter.Default;
+            mDefaultValue = parameter.Default;
             this.HandleCreated += LabeledPot_HandleCreated;
+        }
+
+        #endregion
+
+        #region Public Members
+
+        public void Default()
+        {
+            Value = mDefaultValue;
         }
 
         #endregion
@@ -91,6 +115,26 @@ namespace MarathonSoundGen.Controls
             else
             {
                 value_TextBox.Text = oldVal.ToString();
+            }
+        }
+
+        protected override void OnMouseUp(MouseEventArgs e)
+        {
+            base.OnMouseUp(e);
+
+            if (e.Button == MouseButtons.Right && ClientRectangle.Contains(e.Location))
+            {
+                OnRightClicked(EventArgs.Empty);
+            }
+        }
+
+        protected virtual void OnRightClicked(EventArgs e)
+        {
+            EventHandler handler = RightClicked;
+
+            if (handler != null)
+            {
+                handler(this, e);
             }
         }
 
