@@ -36,6 +36,7 @@ namespace MarathonSoundGen.Controls
 
         private CheckBox mBypassCheckBox = new CheckBox { Name = "Bypass", Text = "Bypass", Appearance = Appearance.Button, Checked = false };
         private LabeledPot<string> mMixPot = new LabeledPot<string>(new UserParameter<string, float>("Mix", 1f, 0f, 1f));
+        private Dictionary<string, AudioEffectPotBinding> mPotBindings = new Dictionary<string, AudioEffectPotBinding>();
 
         #endregion
 
@@ -152,7 +153,12 @@ namespace MarathonSoundGen.Controls
 
         private void BindPot(LabeledPot<string> pot, string paramName)
         {
-            pot.Pot.DataBindings.Add("Value", Effect.Effect, paramName, false, DataSourceUpdateMode.OnPropertyChanged);
+            if (mPotBindings.TryGetValue(paramName, out AudioEffectPotBinding existingBinding) && mPotBindings[paramName] != null)
+            {
+                mPotBindings[paramName].Dispose();
+            }
+
+            mPotBindings[paramName] = new AudioEffectPotBinding(pot, Effect, paramName);
         }
 
         #endregion
