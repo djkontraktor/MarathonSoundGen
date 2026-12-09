@@ -17,8 +17,4 @@
     <ProjectReference Include="..\MarathonSoundsPlayer\MarathonSoundsPlayer\MarathonSoundsPlayer.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Controls\Effects\" />
-  </ItemGroup>
-
 </Project>

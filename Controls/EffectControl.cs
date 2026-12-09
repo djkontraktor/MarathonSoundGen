@@ -1,7 +1,6 @@
 ﻿using MarathonSoundsPlayer;
 using MarathonSoundsPlayer.EffectsExtended;
 using MarathonSoundsPlayer.Interfaces;
-using NAudio.Effects;
 using NAudio.Gui;
 using System.ComponentModel;
 using System.Data;
@@ -10,6 +9,10 @@ namespace MarathonSoundGen.Controls
 {
     public partial class EffectControl : UserControl
     {
+
+        #region Public Properties
+
+        public ObservableAudioEffect Effect;
         public EventHandler EffectChanged;
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -21,6 +24,10 @@ namespace MarathonSoundGen.Controls
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         public List<CheckBox> CheckBoxes { get; set; }
 
+        #endregion
+
+        #region Private Properties
+
         private FlowLayoutPanel mPanel = new FlowLayoutPanel
         {
             Dock = DockStyle.Fill,
@@ -30,7 +37,9 @@ namespace MarathonSoundGen.Controls
         private CheckBox mBypassCheckBox = new CheckBox { Name = "Bypass", Text = "Bypass", Appearance = Appearance.Button, Checked = false };
         private LabeledPot<string> mMixPot = new LabeledPot<string>(new UserParameter<string, float>("Mix", 1f, 0f, 1f));
 
-        public ObservableAudioEffect Effect;
+        #endregion
+
+        #region Constructors
 
         public EffectControl(ObservableAudioEffect effect)
         {
@@ -81,6 +90,10 @@ namespace MarathonSoundGen.Controls
             PopulateControls();
         }
 
+        #endregion
+
+        #region Control Callbacks
+
         private void MixChanged(object? sender, EventArgs e)
         {
             HandleEffectChanged();
@@ -91,6 +104,10 @@ namespace MarathonSoundGen.Controls
             HandleEffectChanged();
         }
 
+        #endregion
+
+        #region Private Members
+
         public Pot GetPot(string type)
         {
             return Pots.Where(p => p.ParamType.Equals(type)).FirstOrDefault().Pot;
@@ -98,53 +115,7 @@ namespace MarathonSoundGen.Controls
 
         private void PopulateParameters()
         {
-            switch (Effect.Effect)
-            {
-                case AutomaticGainControlEffect:
-                    Parameters = EffectParameters.AgcParameters;
-                    break;
-                case BitCrusherEffect:
-                    break;
-                case ChorusEffect:
-                    break;
-                case ComfortNoiseEffect:
-                    break;
-                case CompressorEffect:
-                    break;
-                case ConvolutionReverbEffect:
-                    break;
-                case DcBlockerEffect:
-                    break;
-                case DeEsserEffect:
-                    break;
-                case DelayEffect:
-                    break;
-                case FlangerEffect:
-                    break;
-                case GraphicEqualizer:
-                    break;
-                case GateEffect:
-                    break;
-                case LimiterEffect:
-                    break;
-                case MultibandCompressorEffect:
-                    break;
-                case NoiseSuppressionEffect:
-                    break;
-                case PhaserEffect:
-                    break;
-                case ReverbEffect:
-                    Parameters = EffectParameters.ReverbParameters;
-                    break;
-                case SaturationEffect:
-                    break;
-                case StereoWidthEffect:
-                    break;
-                case TransientShaperEffect:
-                    break;
-                case TremoloEffect:
-                    break;
-            }
+            Parameters = EffectParameters.GetParameters(Effect.Effect);
         }
 
         private void PopulateControls()
@@ -156,6 +127,7 @@ namespace MarathonSoundGen.Controls
                     LabeledPot<string> pot = new LabeledPot<string>(floatParam);
                     Pots.Add(pot);
                     mPanel.Controls.Add(pot);
+                    BindPot(pot, floatParam.Name);
                 }
                 else if (p is UserParameter<string, bool> boolParam)
                 {
@@ -177,6 +149,13 @@ namespace MarathonSoundGen.Controls
                 handler(this, EventArgs.Empty);
             }
         }
+
+        private void BindPot(LabeledPot<string> pot, string paramName)
+        {
+            pot.Pot.DataBindings.Add("Value", Effect.Effect, paramName, false, DataSourceUpdateMode.OnPropertyChanged);
+        }
+
+        #endregion
 
     }
 }

@@ -78,6 +78,7 @@ namespace MarathonSoundGen.Controls
             SoundSource.SoundBehavior.Effects.Add(effect);
 
             effect.PropertyChanged += Effect_PropertyChanged;
+            tab.Editor.EffectChanged += EffectControl_PropertyChanged;
 
             return tab;
         }
@@ -218,6 +219,11 @@ namespace MarathonSoundGen.Controls
 
         }
 
+        private void EffectControl_PropertyChanged(object? sender, EventArgs e)
+        {
+            
+        }
+
         private static string GetEffectTabTitle(ObservableAudioEffect effect)
         {
             return string.IsNullOrWhiteSpace(effect.Name) ? "New Effect" : effect.Name;
@@ -244,6 +250,7 @@ namespace MarathonSoundGen.Controls
             }
 
             tab.Effect.PropertyChanged -= Effect_PropertyChanged;
+            tab.Editor.EffectChanged -= EffectControl_PropertyChanged;
 
             effects_TabControl.TabPages.Remove(tab.Page);
             mEffectTabs.Remove(tab);
