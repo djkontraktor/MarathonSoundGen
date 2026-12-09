@@ -1,9 +1,9 @@
 ﻿using MarathonFileUtils.Sounds.SoundsFiles;
 using MarathonSoundGen.Controls.SoundSourceControls;
 using MarathonSoundsPlayer;
+using MarathonSoundsPlayer.EffectsExtended;
 using MarathonSoundsPlayer.Interfaces;
-using NAudio.Effects;
-using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 namespace MarathonSoundGen.Controls
 {
@@ -27,9 +27,10 @@ namespace MarathonSoundGen.Controls
         private SoundSource mSoundSource;
         private SoundSourcePotControl mPotControl;
         private SampleControl mSampleControl;
-        private EffectControl mEffectControl;
         private SoundBehaviorType mType;
         private SoundsFile mSoundsFile;
+        private readonly List<EffectTab> mEffectTabs;
+        private readonly BindingList<ObservableAudioEffect> mEffects;
 
         #endregion
 
@@ -41,10 +42,61 @@ namespace MarathonSoundGen.Controls
 
             InitializeComponent();
 
+            mEffects = new BindingList<ObservableAudioEffect>();
+            mEffectTabs = new List<EffectTab>();
+
             mSoundSource = soundSource;
             mSoundsFile = soundsFile;
 
             Init();
+        }
+
+        #endregion
+
+        #region Public Members
+
+        public EffectTab AddEffect(ObservableAudioEffect effect)
+        {
+            ArgumentNullException.ThrowIfNull(effect);
+
+            EffectControl editor = new EffectControl(effect);
+            editor.Dock = DockStyle.Fill;
+
+            TabPage page = new TabPage();
+            page.Text = GetEffectTabTitle(effect);
+            page.Controls.Add(editor);
+
+            EffectTab tab = new EffectTab(effect, page, editor);
+
+            // Optionally make the association directly accessible
+            // from the TabPage itself.
+            page.Tag = tab;
+
+            mEffects.Add(effect);
+            mEffectTabs.Add(tab);
+            effects_TabControl.TabPages.Add(page);
+            SoundSource.SoundBehavior.Effects.Add(effect);
+
+            effect.PropertyChanged += Effect_PropertyChanged;
+
+            return tab;
+        }
+
+        public void RemoveSelectedEffect()
+        {
+            TabPage selectedPage = effects_TabControl.SelectedTab;
+
+            if (selectedPage == null)
+            {
+                return;
+            }
+
+            EffectTab tab = selectedPage.Tag as EffectTab;
+
+            if (tab != null)
+            {
+                RemoveEffect(tab);
+            }
         }
 
         #endregion
@@ -75,19 +127,11 @@ namespace MarathonSoundGen.Controls
 
             mPotControl = new SoundSourcePotControl(mType);
             mSampleControl = new SampleControl(mType, mSoundsFile);
-            mEffectControl = new EffectControl();
             mPotControl.Dock = DockStyle.Fill;
             mSampleControl.Dock = DockStyle.Fill;
             outer_SplitContainer.Panel1.Controls.Add(mSampleControl);
             sub_SplitContainer.Panel1.Controls.Add(mPotControl);
-            sub_SplitContainer.Panel2.Controls.Add(mEffectControl);
             mSampleControl.SampleChanged += SampleChanged;
-            mEffectControl.EffectChanged += EffectChanged;
-        }
-
-        private void EffectChanged(object? sender, EventArgs e)
-        {
-            mSoundSource.SoundBehavior.Effects = new ObservableCollection<IAudioEffect>() { mEffectControl.Effect };
         }
 
         private void BindProperties()
@@ -167,6 +211,47 @@ namespace MarathonSoundGen.Controls
                 psb.PlatformStopRetractSound = mSampleControl.SelectedSlots[SamplePropertyName.PlatformStopRetractSound];
                 psb.PlatformRunningSound = mSampleControl.SelectedSlots[SamplePropertyName.PlatformRunningSound];
             }
+        }
+
+        private void Effect_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+
+        }
+
+        private static string GetEffectTabTitle(ObservableAudioEffect effect)
+        {
+            return string.IsNullOrWhiteSpace(effect.Name) ? "New Effect" : effect.Name;
+        }
+
+        private EffectTab FindEffectTab(ObservableAudioEffect effect)
+        {
+            foreach (EffectTab tab in mEffectTabs)
+            {
+                if (ReferenceEquals(tab.Effect, effect))
+                {
+                    return tab;
+                }
+            }
+
+            return null;
+        }
+
+        private void RemoveEffect(EffectTab tab)
+        {
+            if (tab == null)
+            {
+                return;
+            }
+
+            tab.Effect.PropertyChanged -= Effect_PropertyChanged;
+
+            effects_TabControl.TabPages.Remove(tab.Page);
+            mEffectTabs.Remove(tab);
+            mEffects.Remove(tab.Effect);
+            SoundSource.SoundBehavior.Effects.Remove(tab.Effect);
+
+            tab.Editor.Dispose();
+            tab.Page.Dispose();
         }
 
         #endregion

@@ -30,11 +30,12 @@
         {
             outer_SplitContainer = new SplitContainer();
             sub_SplitContainer = new SplitContainer();
+            effects_TabControl = new TabControl();
             ((System.ComponentModel.ISupportInitialize)outer_SplitContainer).BeginInit();
             outer_SplitContainer.Panel2.SuspendLayout();
             outer_SplitContainer.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)sub_SplitContainer).BeginInit();
-            sub_SplitContainer.Panel1.SuspendLayout();
+            sub_SplitContainer.Panel2.SuspendLayout();
             sub_SplitContainer.SuspendLayout();
             SuspendLayout();
             // 
@@ -58,11 +59,21 @@
             sub_SplitContainer.Location = new Point(0, 0);
             sub_SplitContainer.Name = "sub_SplitContainer";
             // 
-            // sub_SplitContainer.Panel1
+            // sub_SplitContainer.Panel2
             // 
+            sub_SplitContainer.Panel2.Controls.Add(effects_TabControl);
             sub_SplitContainer.Size = new Size(946, 286);
             sub_SplitContainer.SplitterDistance = 470;
             sub_SplitContainer.TabIndex = 0;
+            // 
+            // effects_TabControl
+            // 
+            effects_TabControl.Dock = DockStyle.Fill;
+            effects_TabControl.Location = new Point(0, 0);
+            effects_TabControl.Name = "effects_TabControl";
+            effects_TabControl.SelectedIndex = 0;
+            effects_TabControl.Size = new Size(472, 286);
+            effects_TabControl.TabIndex = 0;
             // 
             // SoundSourceControl
             // 
@@ -74,7 +85,7 @@
             outer_SplitContainer.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)outer_SplitContainer).EndInit();
             outer_SplitContainer.ResumeLayout(false);
-            sub_SplitContainer.Panel1.ResumeLayout(false);
+            sub_SplitContainer.Panel2.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)sub_SplitContainer).EndInit();
             sub_SplitContainer.ResumeLayout(false);
             ResumeLayout(false);
@@ -84,5 +95,6 @@
 
         private SplitContainer outer_SplitContainer;
         private SplitContainer sub_SplitContainer;
+        private TabControl effects_TabControl;
     }
 }

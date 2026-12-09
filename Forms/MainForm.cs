@@ -3,6 +3,7 @@ using MarathonFileUtils.Sounds.DataStructures;
 using MarathonFileUtils.Sounds.SoundsFiles;
 using MarathonSoundGen.Controls;
 using MarathonSoundsPlayer;
+using MarathonSoundsPlayer.EffectsExtended;
 using MarathonSoundsPlayer.Interfaces;
 using MarathonSoundsPlayer.SoundBehavior;
 using NAudio.Effects;
@@ -206,135 +207,147 @@ namespace MarathonSoundGen.Forms
         private void AddReverbEffect(object sender, EventArgs e)
         {
             ReverbEffect effect = new ReverbEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddConvolutionReverbEffect(object sender, EventArgs e)
         {
             ConvolutionReverbEffect effect = new ConvolutionReverbEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddDelayEffect(object sender, EventArgs e)
         {
             DelayEffect effect = new DelayEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddChorusEffect(object sender, EventArgs e)
         {
             ChorusEffect effect = new ChorusEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddCompressorEffect(object sender, EventArgs e)
         {
             CompressorEffect effect = new CompressorEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddAutoGainControlEffect(object sender, EventArgs e)
         {
             AutomaticGainControlEffect effect = new AutomaticGainControlEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddBitcrusherEffect(object sender, EventArgs e)
         {
             BitCrusherEffect effect = new BitCrusherEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddDcBlockerEffect(object sender, EventArgs e)
         {
             DcBlockerEffect effect = new DcBlockerEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddDeEsserEffect(object sender, EventArgs e)
         {
             DeEsserEffect effect = new DeEsserEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddComfortNoiseEffect(object sender, EventArgs e)
         {
             ComfortNoiseEffect effect = new ComfortNoiseEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddEqualizerEffect(object sender, EventArgs e)
         {
             Equalizer effect = new Equalizer();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddFlangerEffect(object sender, EventArgs e)
         {
             FlangerEffect effect = new FlangerEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddGateEffect(object sender, EventArgs e)
         {
             GateEffect effect = new GateEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddLimiterEffect(object sender, EventArgs e)
         {
             LimiterEffect effect = new LimiterEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddMultibandCompressorEffect(object sender, EventArgs e)
         {
             MultibandCompressorEffect effect = new MultibandCompressorEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddNoiseSuppressionEffect(object sender, EventArgs e)
         {
             NoiseSuppressionEffect effect = new NoiseSuppressionEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddPhaserEffect(object sender, EventArgs e)
         {
             PhaserEffect effect = new PhaserEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddSaturationEffect(object sender, EventArgs e)
         {
             SaturationEffect effect = new SaturationEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddStereoWidthEffect(object sender, EventArgs e)
         {
             StereoWidthEffect effect = new StereoWidthEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddTransientShaperEffect(object sender, EventArgs e)
         {
             TransientShaperEffect effect = new TransientShaperEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void AddTremeloEffect(object sender, EventArgs e)
         {
             TremoloEffect effect = new TremoloEffect();
-            AddEffectBase(effect);
+            AddEffectBase(new ObservableAudioEffect(effect));
         }
 
         private void RemoveEffectClick(object sender, EventArgs e)
         {
+            TabPage selectedSoundPage = soundSources_TabControl.SelectedTab;
 
+            if (selectedSoundPage == null)
+            {
+                return;
+            }
+
+            SoundSourceTab soundTab = selectedSoundPage.Tag as SoundSourceTab;
+
+            if (soundTab != null)
+            {
+                soundTab.Editor.RemoveSelectedEffect();
+            }
         }
 
-        private void AddEffectBase(IAudioEffect effect)
+        private void AddEffectBase(ObservableAudioEffect effect)
         {
             TabPage selectedPage = soundSources_TabControl.SelectedTab;
 
@@ -347,7 +360,7 @@ namespace MarathonSoundGen.Forms
 
             if (tab != null)
             {
-                tab.SoundSource.SoundBehavior.Effects.Add(effect);
+                tab.Editor.AddEffect(effect);
             }
         }
 

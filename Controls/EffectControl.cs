@@ -1,4 +1,5 @@
 ﻿using MarathonSoundsPlayer;
+using MarathonSoundsPlayer.EffectsExtended;
 using MarathonSoundsPlayer.Interfaces;
 using NAudio.Effects;
 using NAudio.Gui;
@@ -29,9 +30,9 @@ namespace MarathonSoundGen.Controls
         private CheckBox mBypassCheckBox = new CheckBox { Name = "Bypass", Text = "Bypass", Appearance = Appearance.Button, Checked = false };
         private LabeledPot<string> mMixPot = new LabeledPot<string>(new UserParameter<string, float>("Mix", 1f, 0f, 1f));
 
-        public IAudioEffect Effect;
+        public ObservableAudioEffect Effect;
 
-        public EffectControl(IAudioEffect effect)
+        public EffectControl(ObservableAudioEffect effect)
         {
             InitializeComponent();
 
@@ -97,7 +98,7 @@ namespace MarathonSoundGen.Controls
 
         private void PopulateParameters()
         {
-            switch (Effect)
+            switch (Effect.Effect)
             {
                 case AutomaticGainControlEffect:
                     Parameters = EffectParameters.AgcParameters;
