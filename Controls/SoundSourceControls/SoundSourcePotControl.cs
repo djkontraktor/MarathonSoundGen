@@ -32,6 +32,7 @@ namespace MarathonSoundGen.Controls.SoundSourceControls
         {
             InitializeComponent();
             this.mType = mType;
+            ConstructBase();
         }
 
         protected override void PopulateParameters()

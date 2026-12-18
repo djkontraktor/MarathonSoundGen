@@ -18,8 +18,6 @@ namespace MarathonSoundGen.Controls.BaseControls
         {
             InitializeComponent();
             mPots = new List<LabeledPot<T>>();
-            PopulateParameters();
-            PopulateControls();
         }
 
         public Pot GetPot(T type)
@@ -27,9 +25,15 @@ namespace MarathonSoundGen.Controls.BaseControls
             return mPots.Where(p => p.ParamType.Equals(type)).FirstOrDefault().Pot;
         }
 
+        protected void ConstructBase()
+        {
+            PopulateParameters();
+            PopulateControls();
+        }
+
         protected abstract void PopulateParameters();
 
-        private void PopulateControls()
+        protected void PopulateControls()
         {
             foreach (UserParameter<T, float> p in mParameters)
             {
